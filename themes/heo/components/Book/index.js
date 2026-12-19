@@ -17,7 +17,6 @@ import {
   IconCheck,
   IconChevronDown,
   IconCopy,
-  IconDice5,
   IconExternalLink,
   IconHeart,
   IconHeartFilled,
@@ -25,6 +24,7 @@ import {
   IconList,
   IconNetwork,
   IconQuote,
+  IconSparkles,
   IconX
 } from '@tabler/icons-react'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
@@ -1290,7 +1290,7 @@ const BookShelf = ({ bookStats }) => {
           <footer className={styles.catalogFooter}>
             <span className={styles.catalogFooterLabel}>随手翻一页</span>
             <div>
-              <IconDice5 aria-hidden='true' size={24} stroke={1.8} />
+              <IconSparkles aria-hidden='true' size={24} stroke={1.9} />
               <p>
                 <strong>不知道先读哪本？</strong>
                 <span>让一次随机选择替你打破犹豫。</span>
@@ -1508,6 +1508,11 @@ const BookShelf = ({ bookStats }) => {
                                             <h5>{insight.point}</h5>
                                             <button
                                               type='button'
+                                              data-copied={
+                                                copiedInsight === insight.id
+                                                  ? 'true'
+                                                  : 'false'
+                                              }
                                               onClick={() => {
                                                 copyInsight(insight).catch(
                                                   () => {}

@@ -45,10 +45,13 @@ const SearchInput = props => {
     }
   }
   const cleanSearch = () => {
-    searchInputRef.current.value = ''
+    if (searchInputRef.current) {
+      searchInputRef.current.value = ''
+    }
+    setShowClean(false)
   }
 
-  const [showClean, setShowClean] = useState(false)
+  const [showClean, setShowClean] = useState(Boolean(currentSearch))
   const updateSearchKey = val => {
     if (lockRef.current) {
       return
@@ -70,13 +73,12 @@ const SearchInput = props => {
   }
 
   return (
-    <div className={'flex w-full rounded-lg ' + className}>
+    <div
+      className={`relative flex items-center w-full rounded-2xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-[#1e1e1e] focus-within:border-indigo-600 dark:focus-within:border-indigo-400 transition-colors ${className || ''}`}>
       <input
         ref={searchInputRef}
-        type="text"
-        className={
-          'outline-none w-full text-sm pl-5 rounded-lg transition focus:shadow-lg dark:text-gray-300 font-light leading-10 text-black bg-white dark:bg-gray-500'
-        }
+        type='text'
+        className='outline-none flex-1 min-w-0 text-sm pl-5 pr-2 py-2.5 rounded-2xl bg-transparent text-gray-900 dark:text-gray-100 placeholder:text-gray-400 dark:placeholder:text-gray-400 font-normal leading-6'
         onKeyUp={handleKeyUp}
         onCompositionStart={lockSearchInput}
         onCompositionUpdate={lockSearchInput}
@@ -86,25 +88,27 @@ const SearchInput = props => {
         defaultValue={currentSearch || ''}
       />
 
-      <div
-        className="-ml-8 cursor-pointer  float-right items-center justify-center py-2"
+      {showClean && (
+        <button
+          type='button'
+          aria-label='清空搜索'
+          onClick={cleanSearch}
+          className='flex items-center justify-center w-8 h-8 rounded-full text-gray-400 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-100 transition-colors cursor-pointer'>
+          <i className='fas fa-times' />
+        </button>
+      )}
+
+      <button
+        type='button'
+        aria-label={locale?.NAV?.SEARCH || '搜索'}
         onClick={handleSearch}
-      >
+        className='flex items-center justify-center w-10 h-10 mr-1 rounded-full text-gray-500 hover:text-indigo-600 dark:text-gray-300 dark:hover:text-indigo-400 transition-colors cursor-pointer'>
         <i
-          className={`hover:text-black transform duration-200 text-gray-500 dark:text-gray-200 cursor-pointer fas ${
+          className={`fas ${
             onLoading ? 'fa-spinner animate-spin' : 'fa-search'
           }`}
         />
-      </div>
-
-      {showClean && (
-        <div className="-ml-12 cursor-pointer float-right items-center justify-center py-2">
-          <i
-            className="hover:text-black transform duration-200 text-gray-400 dark:text-gray-300 cursor-pointer fas fa-times"
-            onClick={cleanSearch}
-          />
-        </div>
-      )}
+      </button>
     </div>
   )
 }

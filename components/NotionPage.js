@@ -15,13 +15,71 @@ import OriginalityProof from './OriginalityProof'
 
 const EMPTY_LINK_PAGES = []
 
+const INVALID_IMAGE_ALTS = new Set([
+  'notion image',
+  'lazy loaded image',
+  'image'
+])
+
+export function resolveNotionImageAlt(alt, fallbackLabel = '') {
+  const normalized = typeof alt === 'string' ? alt.trim() : ''
+  if (normalized && !INVALID_IMAGE_ALTS.has(normalized.toLowerCase())) {
+    return normalized
+  }
+  const fallback = typeof fallbackLabel === 'string' ? fallbackLabel.trim() : ''
+  return fallback || '文章配图'
+}
+
+const NotionImage = ({
+  src,
+  alt,
+  className,
+  style,
+  width,
+  height,
+  priority,
+  unoptimized: _unoptimized,
+  blurDataURL: _blurDataURL,
+  placeholder: _placeholder,
+  onLoad,
+  fallbackAlt,
+  ...rest
+}) => {
+  const imgRef = useRef(null)
+  const resolvedAlt = resolveNotionImageAlt(alt, fallbackAlt)
+
+  useEffect(() => {
+    const img = imgRef.current
+    if (img && img.complete && img.naturalWidth > 0 && typeof onLoad === 'function') {
+      onLoad({ target: img })
+    }
+  }, [src, onLoad])
+
+  return (
+    // eslint-disable-next-line @next/next/no-img-element
+    <img
+      ref={imgRef}
+      src={src}
+      alt={resolvedAlt}
+      className={className}
+      style={style}
+      width={width || undefined}
+      height={height || undefined}
+      loading={priority ? 'eager' : 'lazy'}
+      decoding='async'
+      onLoad={onLoad}
+      {...rest}
+    />
+  )
+}
+
 /**
  * 整个站点的核心组件
  * 将Notion数据渲染成网页
  * @param {*} param0
  * @returns
  */
-const NotionPage = ({ post, className, linkOptions = {} }) => {
+const NotionPage = ({ post, className, linkOptions = {}, imageAltFallback }) => {
   // 是否关闭数据库和画册的点击跳转
   const POST_DISABLE_GALLERY_CLICK = linkOptions.disableGalleryClick ?? siteConfig('POST_DISABLE_GALLERY_CLICK')
   const POST_DISABLE_DATABASE_CLICK = siteConfig('POST_DISABLE_DATABASE_CLICK')
@@ -212,6 +270,25 @@ const NotionPage = ({ post, className, linkOptions = {} }) => {
   // const cleanBlockMap = cleanBlocksWithWarn(post?.blockMap);
   // console.log('NotionPage render with post:', post);
 
+  const defaultImageAlt = useMemo(() => {
+    if (typeof imageAltFallback === 'string' && imageAltFallback.trim()) {
+      return imageAltFallback.trim()
+    }
+    const postTitle = typeof post?.title === 'string' ? post.title.trim() : ''
+    if (post?.type === 'Notice') {
+      return postTitle ? `${postTitle}配图` : '站长公告配图'
+    }
+    return postTitle ? `${postTitle}配图` : '文章配图'
+  }, [imageAltFallback, post?.title, post?.type])
+
+  const PageImage = useMemo(() => {
+    const BoundNotionImage = imgProps => (
+      <NotionImage {...imgProps} fallbackAlt={defaultImageAlt} />
+    )
+    BoundNotionImage.displayName = 'BoundNotionImage'
+    return BoundNotionImage
+  }, [defaultImageAlt])
+
   return (
     <div
       ref={articleRef}
@@ -221,11 +298,13 @@ const NotionPage = ({ post, className, linkOptions = {} }) => {
         recordMap={post?.blockMap}
         mapPageUrl={mapPageUrl}
         mapImageUrl={mapImgUrl}
+        forceCustomImages
         components={{
           Code,
           Collection,
           Embed: NotionEmbed,
           Equation,
+          Image: PageImage,
           Link: PageLink,
           PageLink,
           Modal,

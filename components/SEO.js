@@ -1,6 +1,6 @@
 import { siteConfig } from '@/lib/config'
 import { useGlobal } from '@/lib/global'
-import { getPwaConfig } from '@/lib/pwa'
+import { getPwaConfig, resolvePwaThemeColors } from '@/lib/pwa'
 import { createSiteUrl, normalizeSiteUrl } from '@/lib/sitemap-utils'
 import { isHttpLink, loadExternalResource } from '@/lib/utils'
 import Head from 'next/head'
@@ -22,7 +22,11 @@ const SEO = props => {
   let url = PATH?.length ? createSiteUrl(LINK, SUB_PATH) || LINK : LINK
   let image
   const router = useRouter()
-  const meta = getSEOMeta(props, router, useGlobal()?.locale)
+  const globalState = useGlobal() || {}
+  const isDarkMode = Boolean(globalState.isDarkMode)
+  const activeTheme = globalState.theme
+  const themeConfig = globalState.THEME_CONFIG
+  const meta = getSEOMeta(props, router, globalState.locale)
   const webFontUrl = siteConfig('FONT_URL')
   const webFontUrls = useMemo(
     () =>
@@ -79,7 +83,8 @@ const SEO = props => {
     keywords = post?.tags?.join(',')
   }
   if (meta) {
-    url = createSiteUrl(url, meta.slug) || url
+    const cleanMetaSlug = String(meta.slug || '').split('#')[0].split('?')[0]
+    url = createSiteUrl(url, cleanMetaSlug) || url
     image = getAbsoluteImageUrl(meta.image || '/bg_image.jpg', LINK)
   }
   const TITLE = siteConfig('TITLE')
@@ -95,6 +100,7 @@ const SEO = props => {
     rssSubPath ? `${LINK}/${rssSubPath}` : LINK,
     'rss/feed.xml'
   )
+  const llmsUrl = createSiteUrl(LINK, 'llms.txt')
   const language = router?.locale || siteConfig('LANG', 'zh-CN', NOTION_CONFIG)
   const lang = String(language).replace('-', '_')
   const category = Array.isArray(meta?.category)
@@ -115,10 +121,46 @@ const SEO = props => {
     NOTION_CONFIG
   )
 
+  const SEO_BING_SITE_VERIFICATION = siteConfig(
+    'SEO_BING_SITE_VERIFICATION',
+    null,
+    NOTION_CONFIG
+  )
+
+  const SEO_360_SITE_VERIFICATION = siteConfig(
+    'SEO_360_SITE_VERIFICATION',
+    null,
+    NOTION_CONFIG
+  )
+
+  const SEO_SOGOU_SITE_VERIFICATION = siteConfig(
+    'SEO_SOGOU_SITE_VERIFICATION',
+    null,
+    NOTION_CONFIG
+  )
+
+  const SEO_SHENMA_SITE_VERIFICATION = siteConfig(
+    'SEO_SHENMA_SITE_VERIFICATION',
+    null,
+    NOTION_CONFIG
+  )
+
   const pwaEnabled = siteConfig('PWA_ENABLE', false, NOTION_CONFIG)
   const pwaConfig = pwaEnabled
     ? getPwaConfig({ siteInfo, notionConfig: NOTION_CONFIG })
     : null
+  const chromeColors = resolvePwaThemeColors({
+    themeId: activeTheme,
+    notionConfig: NOTION_CONFIG,
+    themeConfig,
+    fallbackLight: pwaEnabled ? pwaConfig?.themeColor : '#ffffff',
+    fallbackDark: BACKGROUND_DARK
+  })
+  const metaThemeColor = isDarkMode
+    ? chromeColors.dark
+    : pwaEnabled && pwaConfig?.themeColor
+      ? pwaConfig.themeColor
+      : chromeColors.light
   const COMMENT_WEBMENTION_ENABLE = siteConfig(
     'COMMENT_WEBMENTION_ENABLE',
     null,
@@ -149,10 +191,14 @@ const SEO = props => {
 
   const ORIGIN = LINK
 
+  const hasThemeQueryParam =
+    Boolean(router?.query?.theme) ||
+    /[?&]theme=/i.test(String(router?.asPath || ''))
   const isThin =
     router.isFallback ||
     isThinPageRoute(router.route) ||
-    Boolean(meta?.isEmptyShell)
+    Boolean(meta?.isEmptyShell) ||
+    hasThemeQueryParam
   const robots = isThin
     ? 'noindex, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1'
     : 'index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1'
@@ -163,18 +209,22 @@ const SEO = props => {
   return (
     <Head>
       <meta charSet='UTF-8' />
-      <meta name='viewport' content='width=device-width, initial-scale=1.0' />
+      <meta
+        key='viewport'
+        name='viewport'
+        content='width=device-width, initial-scale=1.0, maximum-scale=5.0, minimum-scale=1.0, viewport-fit=cover'
+      />
       <link rel='icon' href={favicon} />
       <link
         rel='apple-touch-icon'
         href={pwaEnabled && pwaConfig ? pwaConfig.icon : favicon}
       />
       <title>{title}</title>
+      <meta key='theme-color' name='theme-color' content={metaThemeColor} />
       <meta
-        name='theme-color'
-        content={
-          pwaEnabled && pwaConfig ? pwaConfig.themeColor : BACKGROUND_DARK
-        }
+        key='color-scheme'
+        name='color-scheme'
+        content={isDarkMode ? 'dark' : 'light'}
       />
       <meta name='robots' content={robots} />
       {robots.startsWith('index') && (
@@ -183,7 +233,11 @@ const SEO = props => {
       <meta name='format-detection' content='telephone=no' />
       <meta name='mobile-web-app-capable' content='yes' />
       <meta name='apple-mobile-web-app-capable' content='yes' />
-      <meta name='apple-mobile-web-app-status-bar-style' content='default' />
+      <meta
+        key='apple-mobile-web-app-status-bar-style'
+        name='apple-mobile-web-app-status-bar-style'
+        content={isDarkMode ? 'black' : 'default'}
+      />
       <meta name='apple-mobile-web-app-title' content={title} />
       {pwaEnabled && (
         <>
@@ -199,6 +253,14 @@ const SEO = props => {
           href={rssUrl}
         />
       )}
+      {llmsUrl && (
+        <link
+          rel='describedby'
+          type='text/plain'
+          title={`${SITE_NAME} LLMs Index`}
+          href={llmsUrl}
+        />
+      )}
 
       {/* 搜索引擎验证 */}
       {SEO_GOOGLE_SITE_VERIFICATION && (
@@ -211,6 +273,27 @@ const SEO = props => {
         <meta
           name='baidu-site-verification'
           content={SEO_BAIDU_SITE_VERIFICATION}
+        />
+      )}
+      {SEO_BING_SITE_VERIFICATION && (
+        <meta name='msvalidate.01' content={SEO_BING_SITE_VERIFICATION} />
+      )}
+      {SEO_360_SITE_VERIFICATION && (
+        <meta
+          name='360-site-verification'
+          content={SEO_360_SITE_VERIFICATION}
+        />
+      )}
+      {SEO_SOGOU_SITE_VERIFICATION && (
+        <meta
+          name='sogou_site_verification'
+          content={SEO_SOGOU_SITE_VERIFICATION}
+        />
+      )}
+      {SEO_SHENMA_SITE_VERIFICATION && (
+        <meta
+          name='shenma-site-verification'
+          content={SEO_SHENMA_SITE_VERIFICATION}
         />
       )}
 
@@ -418,11 +501,23 @@ export const generateStructuredData = (
   const webPageId = `${pageUrl}#webpage`
   const breadcrumbId = `${pageUrl}#breadcrumb`
   const sameAs = getSameAsLinks(options.notionConfig)
+  const knowsAbout = parseKeywordsList(
+    siteConfig('KEYWORDS', '', options.notionConfig)
+  )
+  const brandAlias = String(
+    siteConfig('SEO_BRAND_ALIAS', '', options.notionConfig) || ''
+  ).trim()
+  const alternateName =
+    brandAlias && brandAlias !== siteName ? brandAlias : ''
+  const siteDescription = siteInfo?.description?.substring(0, 160)
+  const authorBio = siteConfig('BIO', '', options.notionConfig)
   const organization = {
     '@type': 'Organization',
     '@id': organizationId,
     name: siteName,
+    ...(alternateName ? { alternateName } : {}),
     url: origin,
+    ...(siteDescription ? { description: siteDescription } : {}),
     ...(logoUrl
       ? {
           logo: {
@@ -432,19 +527,24 @@ export const generateStructuredData = (
           }
         }
       : {}),
+    ...(knowsAbout.length ? { knowsAbout } : {}),
     ...(sameAs.length ? { sameAs } : {})
   }
   const person = {
     '@type': 'Person',
     '@id': authorId,
     name: author || siteName,
+    ...(alternateName ? { alternateName } : {}),
     url: `${origin}/about`,
+    ...(authorBio ? { description: String(authorBio).substring(0, 160) } : {}),
+    ...(knowsAbout.length ? { knowsAbout } : {}),
     ...(sameAs.length ? { sameAs } : {})
   }
   const website = {
     '@type': 'WebSite',
     '@id': websiteId,
     name: siteName,
+    ...(alternateName ? { alternateName } : {}),
     description: siteInfo?.description?.substring(0, 160),
     url: origin,
     inLanguage: language,
@@ -484,7 +584,13 @@ export const generateStructuredData = (
     const breadcrumb = {
       '@type': 'BreadcrumbList',
       '@id': breadcrumbId,
-      itemListElement: buildBreadcrumbItems(meta, pageName, pageUrl, origin)
+      itemListElement: buildBreadcrumbItems(
+        meta,
+        pageName,
+        pageUrl,
+        origin,
+        language
+      )
     }
     webPage.breadcrumb = { '@id': breadcrumbId }
     graph.push(breadcrumb)
@@ -498,11 +604,16 @@ export const generateStructuredData = (
     const dateModified =
       meta.modifiedTime || getIsoTime(meta.lastEditedDay) || datePublished
     const wordCount = Number(meta.wordCount)
+    const aiAbstract =
+      typeof meta.aiSummary === 'string' && meta.aiSummary.trim()
+        ? meta.aiSummary.trim().substring(0, 300)
+        : ''
     graph.push({
       '@type': 'BlogPosting',
       '@id': `${pageUrl}#article`,
       headline: pageName?.substring(0, 110),
       description,
+      ...(aiAbstract ? { abstract: aiAbstract } : {}),
       ...(images.length ? { image: images } : {}),
       url: pageUrl,
       mainEntityOfPage: { '@id': webPageId },
@@ -524,11 +635,11 @@ export const generateStructuredData = (
   return { '@context': 'https://schema.org', '@graph': graph }
 }
 
-const buildBreadcrumbItems = (meta, pageName, pageUrl, origin) => [
+const buildBreadcrumbItems = (meta, pageName, pageUrl, origin, language) => [
   {
     '@type': 'ListItem',
     position: 1,
-    name: 'Home',
+    name: String(language || '').toLowerCase().startsWith('zh') ? '首页' : 'Home',
     item: origin
   },
   ...(meta?.type === 'Post' && meta?.category
@@ -548,6 +659,15 @@ const buildBreadcrumbItems = (meta, pageName, pageUrl, origin) => [
     item: pageUrl
   }
 ]
+
+const parseKeywordsList = value => {
+  if (!value) return []
+  const raw = Array.isArray(value) ? value : String(value).split(/[,，]/)
+  return raw
+    .map(item => String(item || '').trim())
+    .filter(Boolean)
+    .filter((item, index, arr) => arr.indexOf(item) === index)
+}
 
 const SOCIAL_PROFILE_KEYS = [
   'CONTACT_GITHUB',
@@ -656,6 +776,11 @@ const getSEOMeta = (props, router, locale) => {
 
   // SEO title 后缀使用短品牌名，与 Notion TITLE（可能是长标题）解耦
   const SITE_NAME = getSiteName(siteInfo, NOTION_CONFIG)
+  const isZh = String(
+    router?.locale || siteConfig('LANG', 'zh-CN', NOTION_CONFIG)
+  )
+    .toLowerCase()
+    .startsWith('zh')
   switch (router.route) {
     case '/':
       return {
@@ -667,7 +792,9 @@ const getSEOMeta = (props, router, locale) => {
       }
     case '/archive':
       return {
-        title: `${locale.NAV.ARCHIVE} | ${SITE_NAME}`,
+        title: isZh
+          ? `文章归档 | ${SITE_NAME}`
+          : `${locale.NAV.ARCHIVE} | ${SITE_NAME}`,
         description: `浏览${SITE_NAME}的文章归档，按年份和月份查找已发布文章，回顾不同时间的记录与分享。点击文章标题即可阅读全文，方便找回旧文和继续阅读。`,
         image: `${siteInfo?.pageCover}`,
         slug: 'archive',
@@ -677,8 +804,10 @@ const getSEOMeta = (props, router, locale) => {
       }
     case '/page/[page]':
       return {
-        title: `文章列表第${page}页 | ${SITE_NAME}`,
-        description: `${SITE_NAME}的文章列表第${page}页，浏览更多已发布内容`,
+        title: isZh
+          ? `文章列表第${page}页 | ${SITE_NAME}`
+          : `Page ${page} | ${SITE_NAME}`,
+        description: `浏览${SITE_NAME}第${page}页已发布文章，涵盖技术教程、实用工具、学习资源与经验分享。`,
         image: `${siteInfo?.pageCover}`,
         slug: 'page/' + page,
         type: 'website',
@@ -688,7 +817,7 @@ const getSEOMeta = (props, router, locale) => {
     case '/category/[category]':
       return {
         title: `${category} | ${locale.COMMON.CATEGORY} | ${SITE_NAME}`,
-        description: `「${category}」分类下的所有文章 - ${SITE_NAME}`,
+        description: `浏览${SITE_NAME}「${category}」分类下的全部文章与整理内容，点击标题即可阅读全文。`,
         slug: 'category/' + category,
         image: `${siteInfo?.pageCover}`,
         type: 'website',
@@ -698,7 +827,7 @@ const getSEOMeta = (props, router, locale) => {
     case '/category/[category]/page/[page]':
       return {
         title: `${category}第${page}页 | ${locale.COMMON.CATEGORY} | ${SITE_NAME}`,
-        description: `「${category}」分类第${page}页 - ${SITE_NAME}`,
+        description: `浏览${SITE_NAME}「${category}」分类第${page}页文章列表，持续查阅更多内容。`,
         slug: `category/${category}/page/${page}`,
         image: `${siteInfo?.pageCover}`,
         type: 'website',
@@ -708,7 +837,7 @@ const getSEOMeta = (props, router, locale) => {
     case '/tag/[tag]':
       return {
         title: `${tag} | ${locale.COMMON.TAGS} | ${SITE_NAME}`,
-        description: `标签「${tag}」下的相关文章 - ${SITE_NAME}`,
+        description: `汇总${SITE_NAME}标签「${tag}」下的相关文章与经验记录，点击即可阅读完整内容。`,
         image: `${siteInfo?.pageCover}`,
         slug: 'tag/' + tag,
         type: 'website',
@@ -718,7 +847,7 @@ const getSEOMeta = (props, router, locale) => {
     case '/tag/[tag]/page/[page]':
       return {
         title: `${tag}第${page}页 | ${locale.COMMON.TAGS} | ${SITE_NAME}`,
-        description: `标签「${tag}」第${page}页 - ${SITE_NAME}`,
+        description: `汇总${SITE_NAME}标签「${tag}」第${page}页相关文章列表，发现更多相关内容。`,
         image: `${siteInfo?.pageCover}`,
         slug: `tag/${tag}/page/${page}`,
         type: 'website',
@@ -760,8 +889,10 @@ const getSEOMeta = (props, router, locale) => {
       }
     case '/tag':
       return {
-        title: `${locale.COMMON.TAGS} | ${SITE_NAME}`,
-        description: `${SITE_NAME}的所有文章标签`,
+        title: isZh
+          ? `文章标签 | ${SITE_NAME}`
+          : `${locale.COMMON.TAGS} | ${SITE_NAME}`,
+        description: `浏览${SITE_NAME}按主题整理的全文标签索引，快速查找 AI 工具、学术论文、Windows 教程、软件资源与生活经验等相关文章。`,
         image: `${siteInfo?.pageCover}`,
         slug: 'tag',
         type: 'website',
@@ -770,7 +901,9 @@ const getSEOMeta = (props, router, locale) => {
       }
     case '/category':
       return {
-        title: `${locale.COMMON.CATEGORY} | ${SITE_NAME}`,
+        title: isZh
+          ? `文章分类 | ${SITE_NAME}`
+          : `${locale.COMMON.CATEGORY} | ${SITE_NAME}`,
         description: `浏览${SITE_NAME}的文章分类目录，按主题查找感兴趣的内容。选择分类可查看该主题下的文章列表，再进入文章阅读全文，方便集中阅读和发现相关内容。`,
         image: `${siteInfo?.pageCover}`,
         slug: 'category',
@@ -786,6 +919,7 @@ const getSEOMeta = (props, router, locale) => {
         title: post ? `${post?.title} | ${SITE_NAME}` : SITE_NAME,
         postTitle: post?.title,
         description: post?.summary,
+        aiSummary: post?.AISummar,
         type: post?.type,
         slug: post?.slug,
         // 落到 default 分支又没有 post 的路由（未配置 Clerk 的 /sign-in、

@@ -253,8 +253,11 @@ export default function LazyImage({
     ref: imageRef,
     src: currentSrc,
     'data-src': src, // 存储原始图片地址
-    // 保留装饰图的空 alt；兜底文本在服务端和浏览器中保持一致。
-    alt: alt ?? title ?? '',
+    // 保留装饰图的空 alt，同时过滤无效占位文案；兜底文本在服务端和浏览器中保持一致。
+    alt:
+      alt === 'notion image' || alt === 'Lazy loaded image'
+        ? (title ?? '')
+        : (alt ?? title ?? ''),
     onLoad: handleElementLoaded,
     onError: handleImageError,
     className: `${className || ''}${imageLoaded ? '' : ' lazy-image-placeholder'}`,

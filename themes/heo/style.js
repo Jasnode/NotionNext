@@ -523,10 +523,11 @@ const Style = () => {
         }
       }
 
-      // 暗色下摘要标签与下方播放按钮同色
+      // 暗色下摘要标签柔和蓝调胶囊
       html.dark #theme-heo #AI-tag {
-        background: #2563eb;
-        color: #fff;
+        background: rgba(59, 130, 246, 0.16);
+        color: #93c5fd;
+        border-color: rgba(96, 165, 250, 0.28);
       }
 
       // 标签滚动动画
@@ -779,7 +780,8 @@ const Style = () => {
         transition: border-color 0.25s cubic-bezier(.2,.8,.2,1),
                     box-shadow 0.25s cubic-bezier(.2,.8,.2,1);
       }
-      .hover\:border-blue-600:hover {
+      .hover\:border-blue-600:hover,
+      #search-wrapper [role='dialog']:hover {
         border-color: rgba(160, 210, 255, 0.65);
         box-shadow:
           inset 0 0 0 999px rgba(160, 210, 255, 0.05),
@@ -796,7 +798,8 @@ const Style = () => {
           0 0 0 1px rgba(120, 170, 255, 0.45),
           0 10px 26px rgba(0, 0, 0, 0.45);
       }
-      .dark .hover\:border-blue-600:hover {
+      .dark .hover\:border-blue-600:hover,
+      .dark #search-wrapper [role='dialog']:hover {
         border-color: rgba(170, 215, 255, 0.70);
         box-shadow:
           inset 0 0 0 999px rgba(170, 215, 255, 0.035),

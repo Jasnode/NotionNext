@@ -18,6 +18,7 @@ const BLOG = {
   BIO: process.env.NEXT_PUBLIC_BIO || '分享技术与生活的无限可能✨', // 作者简介
   LINK: process.env.NEXT_PUBLIC_LINK || 'https://blog.88lin.eu.org', // 网站地址
   SEO_BRAND: process.env.NEXT_PUBLIC_SEO_BRAND || '茉灵智库', // SEO标题后缀的短品牌名（与Notion TITLE解耦，避免标题过长）
+  SEO_BRAND_ALIAS: process.env.NEXT_PUBLIC_SEO_BRAND_ALIAS || 'Zenvoin', // 英文名/社媒统一别名，用于结构化数据 alternateName 与页脚关联
   KEYWORDS: process.env.NEXT_PUBLIC_KEYWORD || '技术教程, 软件资源, 实用工具, 考研资料, 论文下载, 面试题库, 经验分享', // 网站关键词 英文逗号隔开
   BLOG_FAVICON: process.env.NEXT_PUBLIC_FAVICON || '/favicon.svg', // blog favicon 配置, 默认使用 /public/favicon.ico
   PWA_ENABLE: process.env.NEXT_PUBLIC_PWA_ENABLE || true, // 是否启用 PWA 安装入口；也可在 Notion_Config 中配置 PWA_ENABLE=true
@@ -31,6 +32,8 @@ const BLOG = {
   PWA_ICON_512_MASKABLE: process.env.NEXT_PUBLIC_PWA_ICON_512_MASKABLE || '', // 可选：覆盖 manifest 512x512 maskable 图标；资源应留有足够安全边距
   PWA_THEME_COLOR: process.env.NEXT_PUBLIC_PWA_THEME_COLOR || '#f7f9fe', // PWA 主题色
   PWA_BACKGROUND_COLOR: process.env.NEXT_PUBLIC_PWA_BACKGROUND_COLOR || '#fefcf6', // PWA 启动画面背景色
+  PWA_THEME_COLOR_DARK: process.env.NEXT_PUBLIC_PWA_THEME_COLOR_DARK || '#17191d', // PWA 深色模式主题色（与 Heo 深色底色保持一致）
+  PWA_BACKGROUND_COLOR_DARK: process.env.NEXT_PUBLIC_PWA_BACKGROUND_COLOR_DARK || '#17191d', // PWA 深色模式启动背景色
   BEI_AN: process.env.NEXT_PUBLIC_BEI_AN || '萌ICP备20249980号', // 备案号 闽ICP备XXXXXX
   BEI_AN_LINK: process.env.NEXT_PUBLIC_BEI_AN_LINK || 'https://icp.gov.moe/?keyword=20249980', // 备案查询链接，如果用了萌备等备案请在这里填写
   BEI_AN_GONGAN: process.env.NEXT_PUBLIC_BEI_AN_GONGAN || '', // 公安备案号，例如 '浙公网安备3xxxxxxxx8号'

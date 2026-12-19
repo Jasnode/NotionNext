@@ -123,9 +123,9 @@ export default function TouchMeCard() {
 
               <div className='min-w-0 flex-1'>
                 <div className='flex items-center gap-2'>
-                  <h2 className='truncate text-[22px] font-black leading-tight tracking-wide drop-shadow-sm'>
+                  <div className='truncate text-[22px] font-black leading-tight tracking-wide drop-shadow-sm'>
                     {siteConfig('HEO_SOCIAL_CARD_TITLE_1', null, CONFIG)}
-                  </h2>
+                  </div>
                   <span className='shrink-0 rounded-full bg-white/20 px-1.5 py-0.5 text-[10px] font-bold leading-none tracking-wider ring-1 ring-white/25 dark:bg-white/10 dark:text-indigo-100'>
                     QQ
                   </span>

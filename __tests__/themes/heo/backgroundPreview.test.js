@@ -17,6 +17,26 @@ beforeEach(() => {
 
 afterEach(() => {
   document.documentElement.removeAttribute('style')
+  document.documentElement.className = ''
+  document.body.removeAttribute('style')
+  document.head.innerHTML = ''
+})
+
+it('clears inline body background and syncs theme-color during live Heo preview', () => {
+  const meta = document.createElement('meta')
+  meta.setAttribute('name', 'theme-color')
+  meta.setAttribute('content', '#f7f9fe')
+  document.head.appendChild(meta)
+  document.body.style.backgroundColor = '#f7f9fe'
+  document.documentElement.classList.add('light')
+
+  const root = document.createElement('div')
+  document.body.appendChild(root)
+  writeThemePreviewColor(root, 'heo', lightBackground, '#eef4ff')
+
+  expect(document.body.style.backgroundColor).toBe('')
+  expect(meta.getAttribute('content')).toBe('#eef4ff')
+  root.remove()
 })
 
 it('updates both light and dark backgrounds outside the theme wrapper', () => {

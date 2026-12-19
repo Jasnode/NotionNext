@@ -11,6 +11,12 @@ export default function CopyRightDate() {
   const since = siteConfig('SINCE')
   const copyrightDate =
     parseInt(since) < currentYear ? since + '-' + currentYear : currentYear
+  const brandName = siteConfig('SEO_BRAND') || siteConfig('AUTHOR') || '茉灵智库'
+  const brandAlias = String(siteConfig('SEO_BRAND_ALIAS', '') || '').trim()
+  const displayBrand =
+    brandAlias && brandAlias !== brandName
+      ? `${brandName} · ${brandAlias}`
+      : brandName
 
     return (
       <span className='whitespace-nowrap flex items-center gap-x-1'>
@@ -19,7 +25,7 @@ export default function CopyRightDate() {
         <a
           href={siteConfig('LINK')}
           className='font-semibold'>
-          💖茉灵智库
+          💖{displayBrand}
         </a>
         <svg
           width="22px"

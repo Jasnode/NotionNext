@@ -30,7 +30,7 @@ export default function SearchButton(props) {
   }
 
   return <>
-        <button type='button' onClick={handleSearch} title={locale.NAV.SEARCH} aria-label={locale.NAV.SEARCH} className='cursor-pointer hover:bg-[rgba(139,92,246,0.12)] dark:hover:bg-[rgba(139,92,246,0.2)] rounded-full w-10 h-10 flex justify-center items-center duration-200 transition-all'>
+        <button type='button' data-heo-search-trigger onClick={handleSearch} title={locale.NAV.SEARCH} aria-label={locale.NAV.SEARCH} className='cursor-pointer hover:bg-[rgba(139,92,246,0.12)] dark:hover:bg-[rgba(139,92,246,0.2)] rounded-full w-10 h-10 flex justify-center items-center duration-200 transition-all'>
             <i aria-hidden='true' className="fa-solid fa-magnifying-glass" />
         </button>
         {hasAlgoliaConfig && typeof document !== 'undefined'

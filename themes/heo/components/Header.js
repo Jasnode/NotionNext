@@ -252,10 +252,10 @@ const Header = props => {
                     {props.post.title}
                   </span>
                 ) : (
-                  <h2 className='font-bold text-center text-light-400 dark:text-gray-400 whitespace-nowrap'>
+                  <span className='font-bold text-center text-light-400 dark:text-gray-400 whitespace-nowrap'>
                     {siteConfig('AUTHOR') || siteConfig('TITLE')}{' '}
                     {siteConfig('BIO') && <>|</>} {siteConfig('BIO')}
-                  </h2>
+                  </span>
                 )}
               </div>
             </div>

@@ -4,7 +4,9 @@ jest.mock('@/blog.config', () => ({
   PWA_DESCRIPTION: '',
   PWA_ICON: '',
   PWA_THEME_COLOR: '',
-  PWA_BACKGROUND_COLOR: ''
+  PWA_THEME_COLOR_DARK: '',
+  PWA_BACKGROUND_COLOR: '',
+  PWA_BACKGROUND_COLOR_DARK: ''
 }))
 
 import { buildPwaManifest, getPwaConfig } from '@/lib/pwa'
@@ -144,5 +146,31 @@ describe('PWA helpers', () => {
   it('getPwaConfig handles undefined inputs', () => {
     expect(() => getPwaConfig()).not.toThrow()
     expect(getPwaConfig()).toMatchObject({ name: 'NotionNext' })
+  })
+
+  it('uses dark manifest defaults when APPEARANCE is dark without explicit light colors', () => {
+    expect(
+      buildPwaManifest({
+        siteInfo: { title: 'Dark Blog' },
+        notionConfig: { APPEARANCE: 'dark' }
+      })
+    ).toMatchObject({
+      background_color: '#000000',
+      theme_color: '#000000'
+    })
+
+    expect(
+      buildPwaManifest({
+        siteInfo: { title: 'Dark Blog' },
+        notionConfig: {
+          APPEARANCE: 'dark',
+          PWA_THEME_COLOR_DARK: '#0d1117',
+          PWA_BACKGROUND_COLOR_DARK: '#090c10'
+        }
+      })
+    ).toMatchObject({
+      background_color: '#090c10',
+      theme_color: '#0d1117'
+    })
   })
 })

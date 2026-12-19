@@ -16,6 +16,7 @@ async function main() {
   const textId = 'bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb'
   const childId = 'da8daa2f-8d19-4209-87d5-1cc9bdf01241'
   const quoteId = 'cccccccc-cccc-cccc-cccc-cccccccccccc'
+  const imageId = 'dddddddd-dddd-dddd-dddd-dddddddddddd'
   const pages = [{ id, href: '/links' }]
   let globalContext = { allLinkPages: pages, lang: 'en' }
   const stubs = {
@@ -57,7 +58,7 @@ async function main() {
   const NotionPage = load(path.resolve('components/NotionPage.js')).default
   const record = (blockId, value) => ({ role: 'reader', value: { id: blockId, alive: true, ...value } })
   const blockMap = { block: {
-    [rootId]: record(rootId, { type: 'page', properties: { title: [['Root']] }, content: [id, childId, textId, quoteId] }),
+    [rootId]: record(rootId, { type: 'page', properties: { title: [['Root']] }, content: [id, childId, textId, quoteId, imageId] }),
     [id]: record(id, { type: 'page', parent_id: rootId, parent_table: 'block', properties: { title: [['Published page']] } }),
     [childId]: record(childId, { type: 'page', parent_id: rootId, parent_table: 'block', properties: { title: [['Child page']] } }),
     [quoteId]: record(quoteId, { type: 'quote', properties: { title: [
@@ -68,9 +69,16 @@ async function main() {
       ['Internal', [['a', 'https://blog.example.com/about']]],
       ['Source', [['a', '/' + id.replaceAll('-', '') + '?pvs=4#']]],
       ['External', [['a', '//external.example.com/article']]]
-    ] } })
+    ] } }),
+    [imageId]: record(imageId, {
+      type: 'image',
+      parent_id: rootId,
+      parent_table: 'block',
+      properties: { source: [['https://cdn.example.com/demo.png']] },
+      format: { display_source: 'https://cdn.example.com/demo.png' }
+    })
   }, collection: {}, collection_view: {}, collection_query: {}, signed_urls: {}, notion_user: {} }
-  const post = { href: '/article/parent', blockMap }
+  const post = { title: 'SSR 示例文章', href: '/article/parent', blockMap }
   post.blockMap.block = load(path.resolve('lib/db/notion/getPostBlocks.js')).formatNotionBlock(blockMap.block)
   const render = (router, linkOptions) => {
     const element = React.createElement(NotionPage, { post, linkOptions })
@@ -87,6 +95,10 @@ async function main() {
   assert.equal(links.find(a => a.textContent === 'Source').getAttribute('target'), '_blank')
   assert.equal(links.find(a => a.textContent === 'External').getAttribute('target'), '_blank')
   assert.equal(links.find(a => a.textContent === 'Quoted link').getAttribute('href'), '/en/links?from=quote#heading')
+  const renderedImg = doc.querySelector('img')
+  assert.ok(renderedImg, 'expected Notion image to render in SSR')
+  assert.equal(renderedImg.getAttribute('alt'), 'SSR 示例文章配图')
+  assert.notEqual(renderedImg.getAttribute('alt'), 'notion image')
   globalContext = undefined
   const rss = render(null, { allLinkPages: pages, siteOrigin: config.LINK, absoluteUrls: true, innerPageUrlParentPath: true })
   assert.equal(rss.querySelector('.notion-page-link').getAttribute('href'), 'https://blog.example.com/links')

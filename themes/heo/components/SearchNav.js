@@ -23,42 +23,36 @@ export default function SearchNav(props) {
     <div className="my-6 px-2">
         <SearchInput cRef={cRef} {...props} />
         {/* 分类 */}
-        <Card className="w-full mt-4 bg-white dark:bg-[#1a191d]">
-            <div className="dark:text-gray-200 mb-5 mx-3 text-3xl">
-                {locale.COMMON.CATEGORY}:
+        <Card className="w-full mt-4 bg-white dark:bg-[#1e1e1e]">
+            <div className="flex items-center gap-2 text-gray-800 dark:text-gray-100 mb-4 mx-1 pb-3 border-b border-gray-100 dark:border-gray-700/60 text-lg font-bold">
+                <i className="fas fa-folder text-indigo-600 dark:text-indigo-400 text-base" aria-hidden="true" />
+                <span>{locale.COMMON.CATEGORY}</span>
             </div>
-            <div id="category-list" className="duration-200 flex flex-wrap mx-8">
+            <div id="category-list" className="duration-200 flex flex-wrap gap-2 px-1">
                 {categoryOptions?.map(category => {
                   return (
                       <SmartLink
                           key={category.name}
-                          href={`/category/${category.name}`}
-                          passHref
-                          legacyBehavior>
-                          <div
-                              className={
-                                  ' duration-300 dark:hover:text-white dark:text-gray-200 rounded-full px-3 cursor-pointer py-1 hover:bg-indigo-600 dark:hover:bg-indigo-500 hover:text-white'
-                              }
-                          >
-                              <i className="mr-4 fas fa-folder" />
-                              {category.name}({category.count})
-                          </div>
+                          href={`/category/${encodeURIComponent(category.name)}`}
+                          className="inline-flex items-center gap-1.5 duration-200 bg-gray-50 dark:bg-indigo-900/20 text-gray-700 dark:text-gray-200 hover:bg-indigo-600 dark:hover:bg-indigo-500 hover:text-white dark:hover:text-white rounded-2xl px-3 py-1 text-sm cursor-pointer border border-gray-200/80 dark:border-indigo-700/30"
+                      >
+                          <i className="fas fa-folder text-xs opacity-70" />
+                          <span>{category.name}({category.count})</span>
                       </SmartLink>
                   )
                 })}
             </div>
         </Card>
         {/* 标签 */}
-        <Card className="w-full mt-4 bg-white dark:bg-[#1a191d]">
-            <div className="dark:text-gray-200 mb-5 ml-4 text-3xl">
-                {locale.COMMON.TAGS}:
+        <Card className="w-full mt-4 bg-white dark:bg-[#1e1e1e]">
+            <div className="flex items-center gap-2 text-gray-800 dark:text-gray-100 mb-4 mx-1 pb-3 border-b border-gray-100 dark:border-gray-700/60 text-lg font-bold">
+                <i className="fas fa-tags text-indigo-600 dark:text-indigo-400 text-base" aria-hidden="true" />
+                <span>{locale.COMMON.TAGS}</span>
             </div>
-            <div id="tags-list" className="duration-200 flex flex-wrap ml-8">
+            <div id="tags-list" className="duration-200 flex flex-wrap gap-2 px-1">
                 {tagOptions?.map(tag => {
                   return (
-                        <div key={tag.name} className="p-2">
-                            <TagItemMini key={tag.name} tag={tag} />
-                        </div>
+                        <TagItemMini key={tag.name} tag={tag} />
                   )
                 })}
             </div>

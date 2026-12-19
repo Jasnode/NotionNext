@@ -44,7 +44,12 @@ const MyApp = ({ Component, pageProps }) => {
   useAdjustStyle()
 
   const route = useRouter()
-  const queryTheme = getQueryParam(route.asPath, 'theme')
+  const rawQueryTheme = getQueryParam(route.asPath, 'theme')
+  const themeSwitchCfg =
+    pageProps?.NOTION_CONFIG?.THEME_SWITCH ?? BLOG.THEME_SWITCH ?? false
+  const allowThemeQuery =
+    themeSwitchCfg === true || themeSwitchCfg === 'true'
+  const queryTheme = allowThemeQuery ? rawQueryTheme : null
   const notionTheme = pageProps?.NOTION_CONFIG?.THEME
   const configTheme = BLOG.THEME
   const theme = useMemo(() => {
@@ -83,10 +88,11 @@ const MyApp = ({ Component, pageProps }) => {
     [theme]
   )
 
-  const enableClerk = process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY
+  const shouldWrapClerk = Boolean(process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY)
+
   const content = (
     <AppErrorBoundary>
-      <GlobalContextProvider {...pageProps}>
+      <GlobalContextProvider {...pageProps} clerkEnabled={shouldWrapClerk}>
         <GLayout {...pageProps}>
           <SEO {...pageProps} />
           <Component {...pageProps} />
@@ -98,7 +104,7 @@ const MyApp = ({ Component, pageProps }) => {
   )
   return (
     <>
-      {enableClerk ? (
+      {shouldWrapClerk ? (
         <ClerkProvider localization={zhCN}>{content}</ClerkProvider>
       ) : (
         content

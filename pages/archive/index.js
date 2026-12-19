@@ -1,6 +1,6 @@
 import BLOG from '@/blog.config'
 import { siteConfig } from '@/lib/config'
-import { fetchGlobalAllData } from '@/lib/db/SiteDataApi'
+import { cleanPostSummaries, fetchGlobalAllData } from '@/lib/db/SiteDataApi'
 import { isBrowser } from '@/lib/utils'
 import { formatDateFmt } from '@/lib/utils/formatDate'
 import { DynamicLayout } from '@/themes/theme'
@@ -30,33 +30,69 @@ const ArchiveIndex = props => {
   return <DynamicLayout theme={theme} layoutName='LayoutArchive' {...props} />
 }
 
+const ARCHIVE_THEMES_USING_POSTS = new Set(['claude', 'typography'])
+
+function slimArchivePostForHeo(post) {
+  return {
+    id: post.id,
+    title: post.title || '',
+    slug: post.slug,
+    href: post.href,
+    ...(post.category ? { category: post.category } : {}),
+    ...(Array.isArray(post.tagItems) && post.tagItems.length
+      ? { tagItems: post.tagItems.slice(0, 2) }
+      : {}),
+    ...(post.pageCoverThumbnail
+      ? { pageCoverThumbnail: post.pageCoverThumbnail }
+      : {}),
+    ...(post.publishDate !== undefined ? { publishDate: post.publishDate } : {}),
+    ...(post.publishDay ? { publishDay: post.publishDay } : {}),
+    type: post.type,
+    status: post.status,
+    ...(post.password ? { password: post.password } : {})
+  }
+}
+
 export async function getStaticProps({ locale }) {
   const props = await fetchGlobalAllData({ from: 'archive-index', locale })
-  // 处理分页
-  props.posts = (props.allPages ?? []).filter(
-    page => page.type === 'Post' && page.status === 'Published'
+  const activeTheme = siteConfig('THEME', BLOG.THEME, props.NOTION_CONFIG)
+  const themeSwitchCfg = siteConfig(
+    'THEME_SWITCH',
+    BLOG.THEME_SWITCH,
+    props.NOTION_CONFIG
+  )
+  const themeSwitchEnabled =
+    themeSwitchCfg === true || themeSwitchCfg === 'true'
+  const isHeoOnly = activeTheme === 'heo' && !themeSwitchEnabled
+
+  const publishedPosts = cleanPostSummaries(
+    (props.allPages ?? []).filter(
+      page => page.type === 'Post' && page.status === 'Published'
+    )
   )
   delete props.allPages
 
-  const postsSortByDate = [...props.posts]
-
-  postsSortByDate.sort((a, b) => {
-    return b?.publishDate - a?.publishDate
-  })
+  const postsSortByDate = [...publishedPosts].sort(
+    (a, b) => (b?.publishDate ?? 0) - (a?.publishDate ?? 0)
+  )
 
   const archivePosts = {}
 
   postsSortByDate.forEach(post => {
     const date = formatDateFmt(post.publishDate, 'yyyy-MM')
+    const item = isHeoOnly ? slimArchivePostForHeo(post) : post
     if (archivePosts[date]) {
-      archivePosts[date].push(post)
+      archivePosts[date].push(item)
     } else {
-      archivePosts[date] = [post]
+      archivePosts[date] = [item]
     }
   })
 
   props.archivePosts = archivePosts
-  delete props.allPages
+  // 仅保留确实依赖 props.posts 的主题数据，避免在 Heo 归档页重复序列化全量文章列表
+  if (themeSwitchEnabled || ARCHIVE_THEMES_USING_POSTS.has(activeTheme)) {
+    props.posts = publishedPosts
+  }
 
   return {
     props,

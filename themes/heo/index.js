@@ -169,10 +169,14 @@ const LayoutBook = ({ bookStats }) => <BookShelf bookStats={bookStats} />
  */
 const LayoutPostList = props => {
   const { category, tag, page, siteInfo } = props
-  const pageHeading =
-    category ||
-    tag ||
-    (page ? `${siteInfo?.title || siteConfig('SEO_BRAND')}文章列表第${page}页` : '')
+  const pageSuffix = page && Number(page) > 1 ? ` · 第${page}页` : ''
+  const pageHeading = category
+    ? `${category}${pageSuffix}`
+    : tag
+      ? `${tag}${pageSuffix}`
+      : page
+        ? `${siteInfo?.title || siteConfig('SEO_BRAND')}文章列表第${page}页`
+        : ''
   return (
     <div id='post-outer-wrapper' className='px-5  md:px-0'>
       {pageHeading && (
@@ -258,10 +262,15 @@ const LayoutSearch = props => {
 const LayoutArchive = props => {
   const { archivePosts, siteInfo } = props
   const { locale } = useGlobal()
+  const brand = siteConfig('SEO_BRAND') || ''
+  const archiveHeading =
+    locale?.NAV?.ARCHIVE === '归档' && brand
+      ? `${brand}文章归档`
+      : locale.NAV.ARCHIVE
   // 归档页顶部显示条，如果是默认归档则不显示。分类详情页显示分类列表，标签详情页显示当前标签
   return (
-    <div className='p-2 md:p-5 rounded-3xl border dark:border-gray-600 max-w-6xl w-full bg-white dark:bg-[#1e1e1e]'>
-      <h1 className='sr-only'>{locale.NAV.ARCHIVE}</h1>
+    <div className='p-2 md:p-5 rounded-3xl border border-gray-200/80 dark:border-gray-700/80 shadow-[0_2px_10px_rgba(15,23,42,0.03)] dark:shadow-none max-w-6xl w-full bg-white dark:bg-[#1e1e1e]'>
+      <h1 className='sr-only'>{archiveHeading}</h1>
       {/* 文章分类条 */}
       <CategoryBar {...props} border={false} />
 
@@ -406,7 +415,7 @@ const LayoutSlug = props => {
   return (
     <>
       <div
-        className={`article h-full w-full ${fullWidth ? '' : 'xl:max-w-5xl'} ${hasCode ? 'xl:w-[73.15vw]' : ''}  bg-[#fff] dark:bg-[#1e1e1e] dark:border-gray-600 lg:hover:shadow lg:border rounded-3xl lg:px-2 lg:py-4 `}>
+        className={`article h-full w-full ${fullWidth ? '' : 'xl:max-w-5xl'} ${hasCode ? 'xl:w-[73.15vw]' : ''} bg-[#fff] dark:bg-[#1e1e1e] border-gray-200/80 dark:border-gray-700/80 shadow-[0_2px_12px_rgba(15,23,42,0.03)] dark:shadow-none lg:hover:shadow lg:border rounded-3xl lg:px-2 lg:py-4 `}>
         {/* 文章锁 */}
         {lock && <PostLock validPassword={validPassword} />}
 
@@ -461,9 +470,9 @@ const LayoutSlug = props => {
                 {/* overflow-x-clip 不能换成 auto：auto 会连带把 overflow-y 变成 auto，
                     齐着评论区底边裁掉 Waline 表情面板 */}
                 <div className='duration-200 overflow-x-clip px-5'>
-                  <div className='text-2xl dark:text-white'>
-                    <i className='fas fa-comment mr-1' />
-                    {locale.COMMON.COMMENTS}
+                  <div className='flex items-center gap-2 text-xl font-bold text-gray-800 dark:text-white mb-2'>
+                    <i className='fas fa-comment text-indigo-600 dark:text-indigo-400 text-lg' aria-hidden='true' />
+                    <span>{locale.COMMON.COMMENTS}</span>
                   </div>
                   <Comment frontMatter={post} className='' />
                 </div>
@@ -486,13 +495,22 @@ const LayoutSlug = props => {
 const Layout404 = props => {
   // const { meta, siteInfo } = props
   const { onLoading, fullWidth } = useGlobal()
+  const router = useRouter()
+
+  const handleOpenSearch = () => {
+    const trigger = document.querySelector('[data-heo-search-trigger]')
+    if (trigger instanceof HTMLElement) {
+      trigger.click()
+      return
+    }
+    router.push('/search')
+  }
   return (
     <>
       {/* 主区块 */}
-      <main
-        id='wrapper-outer'
-        className={`flex-grow ${fullWidth ? '' : 'max-w-4xl'} w-screen mx-auto px-5`}>
-        <div id='error-wrapper' className={'w-full mx-auto justify-center'}>
+      <div
+        id='error-wrapper'
+        className={`flex-grow ${fullWidth ? '' : 'max-w-4xl'} w-full mx-auto px-5 justify-center`}>
           <Transition
             show={!onLoading}
             appear={true}
@@ -504,10 +522,10 @@ const Layout404 = props => {
             leaveTo='opacity-0 -translate-y-16'
             unmount={false}>
             {/* 404卡牌 */}
-            <div className='error-content flex flex-col md:flex-row w-full mt-12 h-[30rem] md:h-96 justify-center items-center bg-white dark:bg-[#1B1C20] border dark:border-gray-800 rounded-3xl'>
+            <div className='error-content flex flex-col md:flex-row w-full mt-12 min-h-[26rem] md:h-96 justify-center items-center bg-white dark:bg-[#1e1e1e] border border-gray-200/80 dark:border-gray-700/80 shadow-[0_2px_12px_rgba(15,23,42,0.04)] dark:shadow-none rounded-3xl p-6 md:p-8'>
               {/* 左侧动图 */}
               <LazyImage
-                className='error-img h-60 md:h-full p-4'
+                className='error-img h-56 md:h-full p-2 object-contain'
                 src={
                   'https://cdn.jsdmirror.com/gh/88lin/picx-images-hosting@master/6401a7906aa4a.gif'
                 }
@@ -515,25 +533,40 @@ const Layout404 = props => {
 
               {/* 右侧文字 */}
               <div className='error-info flex-1 flex flex-col justify-center items-center space-y-4'>
-                <h1 className='error-title font-extrabold md:text-9xl text-7xl dark:text-white'>
+                <h1 className='error-title font-extrabold md:text-9xl text-7xl text-gray-900 dark:text-white tracking-tight'>
                   404
                 </h1>
-                <div className='dark:text-white'>请尝试站内搜索寻找文章</div>
-                <SmartLink href='/'>
-                  <button className='bg-blue-500 py-2 px-4 text-white shadow rounded-lg hover:bg-blue-600 hover:shadow-md duration-200 transition-all'>
-                    回到主页
+                <div className='text-sm md:text-base text-gray-500 dark:text-gray-300'>
+                  请尝试站内搜索寻找文章
+                </div>
+                <div className='flex items-center gap-3 pt-1'>
+                  <SmartLink href='/'>
+                    <button
+                      type='button'
+                      className='bg-indigo-600 py-2.5 px-6 text-sm font-medium text-white shadow-sm rounded-full hover:opacity-90 duration-200 transition-all'>
+                      回到主页
+                    </button>
+                  </SmartLink>
+                  <button
+                    type='button'
+                    onClick={handleOpenSearch}
+                    className='py-2.5 px-5 text-sm font-medium text-gray-700 dark:text-gray-200 bg-gray-100 dark:bg-gray-800 hover:bg-gray-200 dark:hover:bg-gray-700 rounded-full duration-200 transition-colors cursor-pointer'>
+                    站内搜索
                   </button>
-                </SmartLink>
+                </div>
               </div>
             </div>
 
             {/* 404页面底部显示最新文章 */}
-            <div className='mt-12'>
+            <div className='mt-10 mb-6'>
+              <div className='mb-4 px-1 flex items-center gap-2 text-lg font-bold text-gray-800 dark:text-gray-100'>
+                <i className='fas fa-compass text-indigo-600 dark:text-indigo-400 text-base' aria-hidden='true' />
+                <span>随便看看</span>
+              </div>
               <LatestPostsGroup {...props} />
             </div>
           </Transition>
         </div>
-      </main>
     </>
   )
 }

@@ -38,7 +38,7 @@ export const PostLock = props => {
         <div className='font-bold dark:text-gray-300 text-black'>
           {locale.COMMON.ARTICLE_LOCK_TIPS}
         </div>
-        <div className='flex mx-4'>
+        <div className='flex mx-4 rounded-xl overflow-hidden border border-gray-200 dark:border-gray-700 bg-white dark:bg-[#1e1e1e] focus-within:border-indigo-500 transition-colors'>
           <input
             id='password'
             type='password'
@@ -48,15 +48,16 @@ export const PostLock = props => {
               }
             }}
             ref={passwordInputRef} // 绑定ref到passwordInputRef变量
-            className='outline-none flex-1 min-w-0 text-sm pl-5 rounded-l transition focus:shadow-lg  font-light leading-10 bg-gray-100 dark:bg-gray-500'></input>
-          <div
+            className='outline-none flex-1 min-w-0 text-sm pl-4 pr-2 leading-10 bg-transparent text-gray-900 dark:text-gray-100 font-normal'></input>
+          <button
+            type='button'
             onClick={() => {
               void submitPassword()
             }}
-            className='flex items-center justify-center whitespace-nowrap cursor-pointer px-4 leading-10 bg-indigo-500 hover:bg-indigo-400 text-white rounded-r duration-300 select-none'>
-            <i className={'duration-200 cursor-pointer fas fa-key'} />
-            <span className='ml-1'>{locale.COMMON.SUBMIT}</span>
-          </div>
+            className='flex items-center justify-center whitespace-nowrap cursor-pointer px-4 leading-10 bg-indigo-500 hover:bg-indigo-600 text-white duration-200 select-none'>
+            <i className='fas fa-key' />
+            <span className='ml-1.5'>{locale.COMMON.SUBMIT}</span>
+          </button>
         </div>
         <div id='tips'>
           {showError && (

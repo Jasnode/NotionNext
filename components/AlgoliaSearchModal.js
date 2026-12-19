@@ -308,7 +308,7 @@ export default function AlgoliaSearchModal({ cRef }) {
       inert={isModalOpen ? undefined : ''}
       className={`${
         isModalOpen ? 'opacity-100' : 'invisible opacity-0 pointer-events-none'
-      } z-30 fixed inset-0 flex items-start justify-center px-3 pt-4 sm:px-4 sm:pt-[10vh]`}>
+      } fixed inset-0 z-[80] flex items-start justify-center px-3 sm:px-4 pt-[max(1rem,env(safe-area-inset-top))] sm:pt-[10vh] pb-[max(1rem,env(safe-area-inset-bottom))]`}>
       {/* 模态框 */}
       <div
         ref={dialogRef}
@@ -318,14 +318,14 @@ export default function AlgoliaSearchModal({ cRef }) {
         tabIndex={-1}
         className={`${
           isModalOpen ? 'opacity-100 translate-y-0' : 'invisible opacity-0 translate-y-6'
-        } relative z-50 flex w-full max-w-xl flex-col rounded-[1.75rem] border bg-white p-4 shadow transition-all duration-300 dark:border-gray-800 dark:bg-hexo-black-gray sm:p-5 max-h-[75vh] sm:max-h-[80vh] h-auto min-h-[10rem] mx-auto hover:border-blue-600 overflow-hidden`}>
+        } relative z-10 flex w-full max-w-xl flex-col rounded-[1.75rem] border border-gray-200 bg-white p-4 shadow-2xl transition-all duration-300 dark:border-gray-800 dark:bg-hexo-black-gray hover:border-gray-300 dark:hover:border-gray-600 sm:p-5 max-h-full sm:max-h-[min(80vh,100%)] h-auto min-h-[10rem] mx-auto overflow-hidden`}>
         <div className='flex justify-between items-center'>
           <div id={titleId} className='text-2xl text-blue-600 dark:text-indigo-500 font-bold'>
             搜索
           </div>
           <div>
             <button type='button' aria-label='关闭搜索'
-              className='text-gray-600 fa-solid fa-xmark p-1 cursor-pointer hover:text-blue-600'
+              className='text-gray-600 dark:text-gray-300 fa-solid fa-xmark p-2 cursor-pointer hover:text-blue-600'
               onClick={closeModal} />
           </div>
         </div>
@@ -337,7 +337,7 @@ export default function AlgoliaSearchModal({ cRef }) {
           onChange={e => handleInputChange(e)}
           onFocus={() => setIsInputFocused(true)} // 聚焦时
           onBlur={() => setIsInputFocused(false)} // 失去焦点时
-          className='text-black dark:text-gray-200 bg-gray-50 dark:bg-gray-600 outline-blue-500 w-full px-4 py-2 my-2 mb-4 border rounded-xl'
+          className='text-black dark:text-gray-200 bg-gray-50 dark:bg-gray-600 focus:outline-none focus:ring-2 focus:ring-blue-500/40 dark:focus:ring-indigo-500/40 w-full px-4 py-2 my-2 mb-4 border rounded-xl'
           ref={inputRef}
         />
 
@@ -373,7 +373,7 @@ export default function AlgoliaSearchModal({ cRef }) {
           ))}
         </ul>
         <Pagination totalPage={totalPage} page={page} switchPage={switchPage} />
-        <div className='flex items-center justify-between mt-2 sm:text-sm text-xs dark:text-gray-300'>
+        <div className='flex flex-wrap items-center justify-between gap-2 mt-2 sm:text-sm text-xs dark:text-gray-300'>
           {totalHit === 0 && (
             <div className='flex items-center'>
               {ShortCutActions.map((action, index) => {
@@ -408,7 +408,7 @@ export default function AlgoliaSearchModal({ cRef }) {
       {/* 遮罩 */}
       <div
         onClick={closeModal}
-        className='z-30 fixed top-0 left-0 w-full h-full flex items-center justify-center glassmorphism'
+        className='fixed inset-0 z-0 glassmorphism'
       />
     </div>
   )

@@ -95,9 +95,9 @@ export default function PostCopyright({ siteInfo, post }) {
         </div>
 
         <div className='mt-5 grid gap-4 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,1.35fr)]'>
-          <div className='rounded-[1.45rem] border border-slate-200/75 bg-slate-50/72 p-4 dark:border-slate-700/50 dark:bg-slate-900/40'>
+          <div className='rounded-[1.45rem] border border-slate-200/75 p-4 dark:border-slate-700/50 dark:bg-slate-900/40'>
             <div className='flex items-center gap-4'>
-              <div className='relative h-14 w-14 overflow-hidden rounded-2xl border border-white/80 bg-white shadow-[0_10px_24px_rgba(15,23,42,0.08)] dark:border-white/8 dark:bg-slate-800 dark:shadow-[0_10px_24px_rgba(0,0,0,0.18)]'>
+              <div className='relative h-14 w-14 overflow-hidden rounded-2xl border border-white/80 bg-white shadow-[0_10px_24px_rgba(15,23,42,0.08)] dark:border-white/15 dark:bg-slate-800 dark:shadow-[0_10px_24px_rgba(0,0,0,0.18)]'>
                 <LazyImage
                   src={authorAvatar}
                   className='h-full w-full object-cover'
@@ -124,7 +124,7 @@ export default function PostCopyright({ siteInfo, post }) {
               target='_blank'
               rel='noopener noreferrer license'
               title='Creative Commons BY-NC-ND 4.0'
-              className='heo-copyright-card__license block rounded-[1.3rem] border border-slate-200/75 bg-slate-50/72 p-3.5 dark:border-slate-700/50 dark:bg-slate-900/40 sm:rounded-[1.45rem] sm:p-4'>
+              className='heo-copyright-card__license block rounded-[1.3rem] border border-slate-200/75 p-3.5 dark:border-slate-700/50 dark:bg-slate-900/40 sm:rounded-[1.45rem] sm:p-4'>
               <div className='text-[0.72rem] font-semibold uppercase tracking-[0.2em] text-slate-400 dark:text-slate-400'>
                 License
               </div>
@@ -139,7 +139,7 @@ export default function PostCopyright({ siteInfo, post }) {
               </div>
             </a>
 
-            <div className='rounded-[1.3rem] border border-slate-200/75 bg-slate-50/72 p-3.5 dark:border-slate-700/50 dark:bg-slate-900/40 sm:rounded-[1.45rem] sm:p-4'>
+            <div className='rounded-[1.3rem] border border-slate-200/75 p-3.5 dark:border-slate-700/50 dark:bg-slate-900/40 sm:rounded-[1.45rem] sm:p-4'>
               <div className='text-[0.72rem] font-semibold uppercase tracking-[0.2em] text-slate-400 dark:text-slate-400'>
                 Notice
               </div>
@@ -150,7 +150,7 @@ export default function PostCopyright({ siteInfo, post }) {
           </div>
         </div>
 
-        <div className='heo-copyright-card__source mt-4 rounded-[1.45rem] border border-slate-200/75 bg-slate-50/72 p-4 dark:border-slate-700/50 dark:bg-slate-900/40'>
+        <div className='heo-copyright-card__source mt-4 rounded-[1.45rem] border border-slate-200/75 p-4 dark:border-slate-700/50 dark:bg-slate-900/40'>
           <div className='text-[0.72rem] font-semibold uppercase tracking-[0.2em] text-slate-400 dark:text-slate-400'>
             Source URL
           </div>

@@ -49,8 +49,8 @@ export default function LatestPostsGroupMini({ latestPosts, siteInfo }) {
                 (selected
                   ? ' text-indigo-600 dark:text-[#93c5fd] '
                   : 'dark:text-gray-200') +
-                ' text-sm overflow-x-hidden hover:text-indigo-600 px-2 duration-200 w-full rounded ' +
-                ' hover:text-indigo-400 dark:hover:text-[#93c5fd] cursor-pointer items-center flex'
+                ' text-sm overflow-x-hidden px-2 duration-200 w-full rounded ' +
+                ' hover:text-indigo-600 dark:hover:text-[#93c5fd] cursor-pointer items-center flex'
               }>
               <div>
                 <div className='line-clamp-2 menu-link'>{post.title}</div>

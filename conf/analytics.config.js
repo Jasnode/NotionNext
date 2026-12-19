@@ -37,6 +37,18 @@ module.exports = {
   SEO_BAIDU_SITE_VERIFICATION:
     process.env.NEXT_PUBLIC_SEO_BAIDU_SITE_VERIFICATION || 'codeva-JLZEmj9ZAo', // Remove the value or replace it with your own google site verification code
 
+  SEO_BING_SITE_VERIFICATION:
+    process.env.NEXT_PUBLIC_SEO_BING_SITE_VERIFICATION || '', // Bing 站长验证（msvalidate.01）
+
+  SEO_360_SITE_VERIFICATION:
+    process.env.NEXT_PUBLIC_SEO_360_SITE_VERIFICATION || '', // 360 搜索站长验证（360-site-verification）
+
+  SEO_SOGOU_SITE_VERIFICATION:
+    process.env.NEXT_PUBLIC_SEO_SOGOU_SITE_VERIFICATION || '', // 搜狗站长验证（sogou_site_verification）
+
+  SEO_SHENMA_SITE_VERIFICATION:
+    process.env.NEXT_PUBLIC_SEO_SHENMA_SITE_VERIFICATION || '', // 神马搜索站长验证（shenma-site-verification）
+
   // 微软 Clarity 站点分析
   CLARITY_ID: process.env.NEXT_PUBLIC_CLARITY_ID || null, // 只需要复制Clarity脚本中的ID部分，ID是一个十位的英文数字组合
 

@@ -39,17 +39,19 @@ export async function getStaticProps({ locale }) {
   }
 
   props.post = {
-    title: '我的书架',
-    summary: `${bookStats.bookCount} 本书、${bookStats.chapterCount} 个章节与 ${bookStats.insightCount} 条观点，保留从每本书里留下的完整判断与洞见。`,
+    title: `读书书架与书摘笔记：${bookStats.bookCount}本精读观点整理`,
+    summary: `收录 ${bookStats.bookCount} 本精读书籍、${bookStats.chapterCount} 个章节与 ${bookStats.insightCount} 条核心观点，覆盖心理学、个人成长、商业、设计与文学领域的阅读判断与书摘笔记。`,
     slug: 'book',
     type: 'Page',
     fullWidth: true,
-    tags: ['书单', '阅读', '微信读书'],
+    tags: ['书单', '读书笔记', '书摘', '阅读', '微信读书'],
     pageCoverThumbnail: '/images/books/design-of-design.jpg'
   }
   props.bookStats = bookStats
 
   delete props.allPages
+  // 书架页不渲染 Notion 文章正文，省略 allLinkPages 减少水合数据体积
+  delete props.allLinkPages
 
   return {
     props,
