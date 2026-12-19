@@ -887,7 +887,9 @@
   padding: 0 16px;
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: 8px;
+  white-space: nowrap;
   color: var(--ink-soft);
   background: var(--section-tab-bg);
   border: 1px solid transparent;
@@ -899,6 +901,10 @@
     background-color 180ms ease,
     border-color 180ms ease,
     box-shadow 180ms ease;
+}
+
+.sectionTabs button svg {
+  flex: 0 0 auto;
 }
 
 .sectionTabs button:nth-child(2) {
@@ -1507,6 +1513,7 @@
   min-width: 0;
   overflow: hidden;
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   grid-template-rows: 1fr auto;
   color: var(--ink);
   background: linear-gradient(158deg, #ffffff 54%, var(--category-wash) 100%);
@@ -1813,6 +1820,7 @@
 }
 
 .cardActions {
+  min-width: 0;
   min-height: 52px;
   padding: 10px 14px 12px 18px;
   display: flex;
@@ -1857,6 +1865,7 @@
 }
 
 .noteHintLabel strong {
+  max-width: 100%;
   overflow: hidden;
   font-size: inherit;
   font-weight: inherit;
@@ -3993,15 +4002,17 @@
     margin-top: 22px;
     padding: 10px 14px;
     display: grid;
-    grid-template-columns: repeat(3, 1fr);
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 
   .heroStats div {
-    padding: 2px 10px 2px 0;
+    padding: 2px 8px 2px 0;
+    justify-content: center;
+    white-space: nowrap;
   }
 
   .heroStats div + div {
-    padding-left: 12px;
+    padding-left: 8px;
   }
 
   .featuredHeading {
@@ -4028,6 +4039,10 @@
   }
 
   .heroFeatureCopy strong {
+    display: -webkit-box;
+    overflow: hidden;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 4;
     font-size: 1.02rem;
     line-height: 1.55;
   }
@@ -4072,12 +4087,12 @@
   }
 
   .bookGrid {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
     gap: 14px;
   }
 
   .listView .bookCard {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
     grid-template-rows: 1fr auto;
   }
 
@@ -4351,24 +4366,37 @@
   }
 
   .featuredStack {
-    height: 270px;
-    margin: 10px 42px 0 0;
+    height: 256px;
+    margin: 10px 32px 0 0;
   }
 
   .heroFeature {
-    min-height: 234px;
-    padding: 17px;
-    grid-template-columns: 92px minmax(0, 1fr);
-    gap: 14px;
+    min-height: 228px;
+    padding: 16px;
+    grid-template-columns: 88px minmax(0, 1fr);
+    gap: 13px;
+  }
+
+  .heroFeature[data-depth='1'] {
+    transform: translate3d(10px, 0, 0) scaleY(0.96);
+  }
+
+  .heroFeature[data-depth='2'] {
+    transform: translate3d(20px, 0, 0) scaleY(0.92);
+  }
+
+  .heroFeature[data-depth='3'] {
+    transform: translate3d(30px, 0, 0) scaleY(0.88);
   }
 
   .heroCover {
-    width: 92px;
+    width: 88px;
   }
 
   .heroFeatureCopy strong {
     font-size: 0.86rem;
-    line-height: 1.52;
+    line-height: 1.5;
+    -webkit-line-clamp: 4;
   }
 
   .heroFeatureMeta {
@@ -4380,7 +4408,7 @@
     max-width: 100%;
     margin-top: 10px;
     overflow: hidden;
-    font-size: 0.64rem;
+    font-size: 0.66rem;
     text-overflow: ellipsis;
     white-space: nowrap;
   }
@@ -4400,22 +4428,48 @@
 
   .sectionTabs {
     width: 100%;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
   .sectionTabs button {
-    flex: 1;
+    min-width: 0;
+    padding: 0 10px;
+    gap: 6px;
+    font-size: 0.82rem;
+    white-space: nowrap;
+  }
+
+  .sectionTabs button > span {
+    min-width: 22px;
+    padding: 1px 6px;
+    font-size: 0.7rem;
   }
 
   .toolbarActions {
-    flex-wrap: wrap;
+    flex-wrap: nowrap;
+    gap: 6px;
   }
 
   .favoriteFilter {
-    flex: 1;
+    flex: 0 0 auto;
+    padding: 0 10px;
+    font-size: 0.78rem;
+    white-space: nowrap;
   }
 
   .sortControl {
-    flex: 1;
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+
+  .sortControl select {
+    padding: 0 32px 0 12px;
+    font-size: 0.78rem;
+  }
+
+  .viewSwitch {
+    flex: 0 0 auto;
   }
 
   .cardOpen,
@@ -4440,14 +4494,33 @@
     padding-top: 8px;
   }
 
-  .noteHint {
-    font-size: 0.68rem;
+  .cardActions,
+  .listView .cardActions {
+    padding: 10px 12px 12px 13px;
+    gap: 8px;
+  }
+
+  .noteHint,
+  .listView .noteHint {
+    flex: 1 1 auto;
+    min-width: 0;
+    justify-content: center;
+    padding: 0 10px;
+    font-size: 0.72rem;
+  }
+
+  .cardActions > div,
+  .listView .cardActions > div {
+    flex: 0 0 auto;
+    gap: 6px;
   }
 
   .cardActions > div a,
-  .cardActions > div button {
-    width: 38px;
-    height: 38px;
+  .cardActions > div button,
+  .listView .cardActions > div a,
+  .listView .cardActions > div button {
+    width: 34px;
+    height: 34px;
   }
 
   .ideaItem {
@@ -4495,6 +4568,130 @@
   .detailEnd a {
     width: 100%;
     justify-content: center;
+  }
+}
+
+@media (max-width: 360px) {
+  .heroStats {
+    padding: 10px 8px;
+  }
+
+  .heroStats div {
+    padding: 2px 4px;
+    gap: 4px;
+  }
+
+  .heroStats div + div {
+    padding-left: 4px;
+  }
+
+  .heroStats dd {
+    font-size: 1.05rem;
+  }
+
+  .featuredStack {
+    height: 244px;
+    margin: 10px 24px 0 0;
+  }
+
+  .heroFeature {
+    min-height: 216px;
+    padding: 13px;
+    grid-template-columns: 74px minmax(0, 1fr);
+    gap: 10px;
+  }
+
+  .heroFeature[data-depth='1'] {
+    transform: translate3d(8px, 0, 0) scaleY(0.96);
+  }
+
+  .heroFeature[data-depth='2'] {
+    transform: translate3d(16px, 0, 0) scaleY(0.92);
+  }
+
+  .heroFeature[data-depth='3'] {
+    transform: translate3d(24px, 0, 0) scaleY(0.88);
+  }
+
+  .heroCover {
+    width: 74px;
+  }
+
+  .sectionTabs button {
+    padding: 0 8px;
+    gap: 4px;
+    font-size: 0.76rem;
+  }
+
+  .sectionTabs button svg {
+    width: 16px;
+    height: 16px;
+  }
+
+  .toolbarActions {
+    flex-wrap: nowrap;
+    gap: 5px;
+  }
+
+  .favoriteFilter {
+    flex: 0 0 auto;
+    padding: 0 8px;
+    gap: 4px;
+    font-size: 0.74rem;
+  }
+
+  .sortControl {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+
+  .sortControl select {
+    padding: 0 26px 0 10px;
+    font-size: 0.74rem;
+  }
+
+  .sortControl svg {
+    width: 20px;
+    height: 20px;
+    right: 5px;
+  }
+
+  .viewSwitch {
+    flex: 0 0 auto;
+    padding: 3px;
+  }
+
+  .viewSwitch button {
+    width: 30px;
+    height: 30px;
+  }
+
+  .cardOpen,
+  .listView .cardOpen {
+    padding: 12px;
+    grid-template-columns: 78px minmax(0, 1fr);
+    gap: 11px;
+  }
+
+  .cardActions,
+  .listView .cardActions {
+    padding: 9px 10px 10px;
+    gap: 6px;
+  }
+
+  .noteHint,
+  .listView .noteHint {
+    padding: 0 9px;
+    gap: 5px;
+    font-size: 0.7rem;
+  }
+
+  .cardActions > div a,
+  .cardActions > div button,
+  .listView .cardActions > div a,
+  .listView .cardActions > div button {
+    width: 32px;
+    height: 32px;
   }
 }
 

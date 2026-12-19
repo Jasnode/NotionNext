@@ -489,7 +489,7 @@ const Style = () => {
           0 8px 18px rgba(37, 99, 235, 0.22);
       }
 
-      // AI打字机，闪烁光标
+      /* AI打字机，闪烁光标 */
       .blinking-cursor {
         background-color: var(--ai-title);
         width: 10px;
@@ -523,14 +523,14 @@ const Style = () => {
         }
       }
 
-      // 暗色下摘要标签柔和蓝调胶囊
+      /* 暗色下摘要标签柔和蓝调胶囊 */
       html.dark #theme-heo #AI-tag {
         background: rgba(59, 130, 246, 0.16);
         color: #93c5fd;
         border-color: rgba(96, 165, 250, 0.28);
       }
 
-      // 标签滚动动画
+      /* 标签滚动动画 */
       .tags-group-wrapper {
         animation: rowup 60s linear infinite;
       }

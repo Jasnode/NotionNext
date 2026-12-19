@@ -25,21 +25,26 @@ const BlogPostCard = ({ post, showSummary, siteInfo, priority = false }) => {
 
   return (
     <article
-      className={`${COVER_HOVER_ENLARGE ? 'hover:transition-all duration-150' : ''}`}>
+      className={`${COVER_HOVER_ENLARGE ? 'hover:transition-all duration-150' : ''}`}
+    >
       <div
         data-wow-delay='.2s'
         className={
           (POST_TWO_COLS ? 'xl:h-96 xl:flex-col' : '') +
-          ' wow fadeInUp border border-gray-200/80 bg-white dark:bg-[#1e1e1e] shadow-[0_2px_6px_rgba(15,23,42,0.03),0_10px_24px_-8px_rgba(37,99,235,0.06)] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.06),0_10px_24px_-12px_rgba(0,0,0,0.4)] flex mb-4 flex-col h-[23rem] md:h-52 md:flex-row group w-full dark:border-gray-700/80 hover:border-indigo-600 dark:hover:border-yellow-600 duration-300 transition-colors justify-between overflow-hidden rounded-3xl'
-        }>
+          ' wow fadeInUp border border-gray-200/80 bg-white dark:bg-[#1e1e1e] shadow-[0_2px_6px_rgba(15,23,42,0.03),0_10px_24px_-8px_rgba(37,99,235,0.06)] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.06),0_10px_24px_-12px_rgba(0,0,0,0.4)] flex mb-4 flex-col h-auto md:h-52 md:flex-row group w-full dark:border-gray-700/80 hover:border-indigo-600 dark:hover:border-yellow-600 duration-300 transition-colors justify-between overflow-hidden rounded-3xl'
+        }
+      >
         {/* 图片封面 */}
         {showPageCover && (
           <SmartLink href={post?.href} passHref legacyBehavior>
             <div
               className={
-                (POST_TWO_COLS ? ' h-48 md:h-full xl:w-full xl:h-48 xl:shrink-0' : '') +
+                (POST_TWO_COLS
+                  ? ' h-48 md:h-full xl:w-full xl:h-48 xl:shrink-0'
+                  : '') +
                 ' w-full md:w-5/12 overflow-hidden cursor-pointer select-none'
-              }>
+              }
+            >
               <LazyImage
                 priority={priority}
                 src={cover}
@@ -59,18 +64,27 @@ const BlogPostCard = ({ post, showSummary, siteInfo, priority = false }) => {
         {/* 文字区块 */}
         <div
           className={
-            (POST_TWO_COLS ? 'xl:p-4 xl:h-48 xl:w-full' : '') +
-            ' flex p-6  flex-col justify-between h-48 md:h-full w-full md:w-7/12'
-          }>
+            (POST_TWO_COLS
+              ? showPageCover
+                ? 'xl:p-4 xl:h-48 xl:w-full'
+                : 'xl:p-5 xl:h-full xl:w-full'
+              : '') +
+            ` flex p-5 flex-col justify-between gap-2.5 md:gap-1.5 min-h-[11rem] md:min-h-0 h-auto md:h-full w-full ${
+              showPageCover ? 'md:w-7/12' : 'md:w-full'
+            }`
+          }
+        >
           <header>
             {/* 分类 */}
             {post?.category && (
               <div
-                className={`flex mb-1 items-center ${showPreview ? 'justify-center' : 'justify-start'} hidden md:block flex-wrap`}>
+                className={`hidden md:flex mb-1 items-center ${showPreview ? 'justify-center' : 'justify-start'} flex-wrap`}
+              >
                 <SmartLink
                   passHref
                   href={`/category/${post.category}`}
-                  className='cursor-pointer text-xs font-medium menu-link inline-block px-2 py-1 rounded-full bg-indigo-50 text-indigo-600 dark:bg-yellow-900/30 dark:text-yellow-500 transition-colors duration-300 border border-indigo-100 dark:border-yellow-800/40'>
+                  className='cursor-pointer text-xs font-medium menu-link inline-block px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-600 dark:bg-yellow-900/30 dark:text-yellow-500 transition-colors duration-300 border border-indigo-100 dark:border-yellow-800/40'
+                >
                   {post.category}
                 </SmartLink>
               </div>
@@ -83,12 +97,13 @@ const BlogPostCard = ({ post, showSummary, siteInfo, priority = false }) => {
                 passHref
                 className={
                   ' group-hover:text-indigo-700 dark:hover:text-[#ffc848] dark:group-hover:text-[#ffc848] text-black dark:text-gray-100  line-clamp-2 replace cursor-pointer text-xl font-extrabold leading-tight'
-                }>
+                }
+              >
                 {siteConfig('POST_TITLE_ICON') && (
                   <NotionIcon
-                  icon={post.pageIcon}
-                  className="heo-icon w-6 h-6 mr-1 align-middle transform translate-y-[-8%]" // 专门为 Heo 主题的图标设置样式
-                />
+                    icon={post.pageIcon}
+                    className='heo-icon w-6 h-6 mr-1 align-middle transform translate-y-[-8%]' // 专门为 Heo 主题的图标设置样式
+                  />
                 )}
                 <span className='menu-link '>{post.title}</span>
               </SmartLink>
@@ -97,21 +112,21 @@ const BlogPostCard = ({ post, showSummary, siteInfo, priority = false }) => {
 
           {/* 摘要 */}
           {(!showPreview || showSummary) && !post.results && (
-            <p className='m-0 line-clamp-2 replace text-gray-600 dark:text-gray-300 text-sm font-normal leading-relaxed'>
+            <p className='m-0 line-clamp-2 replace text-gray-600 dark:text-gray-300 text-sm font-normal leading-relaxed md:leading-snug'>
               {post.summary}
             </p>
           )}
 
           {/* 搜索结果 */}
           {post.results && (
-            <p className='m-0 line-clamp-3 replace text-gray-600 dark:text-gray-300 text-sm font-normal leading-relaxed'>
+            <p className='m-0 line-clamp-3 replace text-gray-600 dark:text-gray-300 text-sm font-normal leading-relaxed md:leading-snug'>
               {post.results.map((result, resultIndex) => (
                 <span key={resultIndex}>{result}</span>
               ))}
             </p>
           )}
 
-          <div className='flex flex-wrap items-center gap-1.5 overflow-hidden'>
+          <div className='shrink-0 flex flex-wrap items-center gap-1.5 md:flex-nowrap md:overflow-x-auto scroll-hidden [scrollbar-width:none]'>
             {post.tagItems?.map(tag => (
               <TagItemMini key={tag.name} tag={tag} />
             ))}
