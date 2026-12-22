@@ -224,7 +224,7 @@ describe('SEO & GEO optimizations', () => {
     })
   })
 
-  it('renders AISummar full summary in SSR/DOM while supporting typewriter overlay and click-to-skip', () => {
+  it('renders AISummar full summary in SSR/DOM while expanding height naturally during typing and supporting click-to-skip', () => {
     const { container } = render(
       <AISummar
         post={{ AISummar: '本文总结了学术文献免费检索的 5 类核心通道。🚀' }}
@@ -234,13 +234,22 @@ describe('SEO & GEO optimizations', () => {
       '本文总结了学术文献免费检索的 5 类核心通道。🚀'
     )
     expect(container.querySelector('section#AI-Summary')).toBeInTheDocument()
+    const summarySpan = container.querySelector('section#AI-Summary p > span')
+    const typingSpan = container.querySelector(
+      'section#AI-Summary p > span[aria-hidden="true"]'
+    )
+    expect(summarySpan).toHaveClass('sr-only')
+    expect(summarySpan).not.toHaveClass('opacity-0')
+    expect(typingSpan).toBeInTheDocument()
+    expect(typingSpan.className).not.toContain('absolute')
     expect(container.querySelector('.blinking-cursor')).toBeInTheDocument()
 
-    // 点击摘要卡片立即展示完整内容并移除打字光标
+    // 点击摘要卡片立即展示完整内容并移除打字光标与 sr-only
     fireEvent.click(
       container.querySelector('section#AI-Summary p').parentElement
     )
     expect(container.querySelector('.blinking-cursor')).toBeNull()
+    expect(summarySpan).not.toHaveClass('sr-only')
   })
 
   it('keeps BlogPostCard height flexible on mobile so multiple tags are not clipped', () => {

@@ -69,9 +69,9 @@ const PaginationNumber = ({ page, totalPage }) => {
           aria-label={locale?.PAGINATION?.PREV || 'Previous page'}
           className={`${showPrev ? 'block' : 'invisible'}`}
         >
-          <div className='hover:border-indigo-600 dark:hover:border-indigo-500 relative w-24 h-10 flex items-center transition-all duration-200 justify-center py-2 px-2 bg-white dark:bg-[#1e1e1e] border border-gray-200/80 dark:border-gray-700/80 rounded-full cursor-pointer group'>
-            <i className='fas fa-angle-left mr-2 transition-all duration-200 transform group-hover:-translate-x-4' />
-            <div className='absolute translate-x-4 ml-2 opacity-0 transition-all duration-200 group-hover:opacity-100 group-hover:translate-x-0'>
+          <div className='hover:border-indigo-600 dark:hover:border-indigo-500 relative w-24 h-10 flex items-center transition-all duration-200 justify-center px-2 bg-white dark:bg-[#1e1e1e] border border-gray-200/80 dark:border-gray-700/80 rounded-full cursor-pointer group'>
+            <i className='fas fa-angle-left transition-all duration-200 transform group-hover:-translate-x-7' />
+            <div className='absolute translate-x-3 opacity-0 transition-all duration-200 group-hover:opacity-100 group-hover:translate-x-1.5'>
               {locale.PAGINATION.PREV}
             </div>
           </div>
@@ -113,9 +113,9 @@ const PaginationNumber = ({ page, totalPage }) => {
           aria-label={locale?.PAGINATION?.NEXT || 'Next page'}
           className={`${showNext ? 'block' : 'invisible'}`}
         >
-          <div className='hover:border-indigo-600 dark:hover:border-indigo-500 relative w-24 h-10 flex items-center transition-all duration-200 justify-center py-2 px-2 bg-white dark:bg-[#1e1e1e] border border-gray-200/80 dark:border-gray-700/80 rounded-full cursor-pointer group'>
-            <i className='fas fa-angle-right mr-2 transition-all duration-200 transform group-hover:translate-x-6' />
-            <div className='absolute -translate-x-10 ml-2 opacity-0 transition-all duration-200 group-hover:opacity-100 group-hover:-translate-x-2'>
+          <div className='hover:border-indigo-600 dark:hover:border-indigo-500 relative w-24 h-10 flex items-center transition-all duration-200 justify-center px-2 bg-white dark:bg-[#1e1e1e] border border-gray-200/80 dark:border-gray-700/80 rounded-full cursor-pointer group'>
+            <i className='fas fa-angle-right transition-all duration-200 transform group-hover:translate-x-7' />
+            <div className='absolute -translate-x-3 opacity-0 transition-all duration-200 group-hover:opacity-100 group-hover:-translate-x-1.5'>
               {locale.PAGINATION.NEXT}
             </div>
           </div>
@@ -123,25 +123,23 @@ const PaginationNumber = ({ page, totalPage }) => {
       </div>
 
       {/* 移动端分页 */}
-      <div className='lg:hidden w-full flex flex-row'>
+      <div className='lg:hidden w-full flex flex-row gap-3 mt-6'>
         {/* 上一页 */}
         {showPrev && (<SmartLink
           href={getPageHref(currentPage - 1)}
           rel='prev'
           aria-label={locale?.PAGINATION?.PREV || 'Previous page'}
-          className={`${showPrev ? 'block' : 'hidden'} dark:text-white relative w-full flex-1 h-14 flex items-center transition-all duration-200 justify-center py-2 px-2 bg-white dark:bg-[#1e1e1e] border border-gray-200/80 dark:border-gray-700/80 rounded-full cursor-pointer`}
+          className={`${showPrev ? 'flex' : 'hidden'} dark:text-white relative w-full flex-1 h-11 items-center transition-all duration-200 justify-center px-4 text-sm font-medium bg-white dark:bg-[#1e1e1e] border border-gray-200/80 dark:border-gray-700/80 rounded-2xl cursor-pointer`}
         >
           {locale.PAGINATION.PREV}
         </SmartLink>)}
-
-        {showPrev && showNext && <div className='w-12'></div>}
 
         {/* 下一页 */}
         {showNext && (<SmartLink
           href={getPageHref(currentPage + 1)}
           rel='next'
           aria-label={locale?.PAGINATION?.NEXT || 'Next page'}
-          className={`${showNext ? 'block' : 'hidden'} dark:text-white relative w-full flex-1 h-14 flex items-center transition-all duration-200 justify-center py-2 px-2 bg-white dark:bg-[#1e1e1e] border border-gray-200/80 dark:border-gray-700/80 rounded-full cursor-pointer`}
+          className={`${showNext ? 'flex' : 'hidden'} dark:text-white relative w-full flex-1 h-11 items-center transition-all duration-200 justify-center px-4 text-sm font-medium bg-white dark:bg-[#1e1e1e] border border-gray-200/80 dark:border-gray-700/80 rounded-2xl cursor-pointer`}
         >
           {locale.PAGINATION.NEXT}
         </SmartLink>)}
@@ -215,7 +213,7 @@ function generatePages(getPageHref, currentPage, totalPage) {
       pages.push(
         <span
           key='start-ellipsis'
-          className='-mt-2 mx-1'
+          className='inline-flex h-10 w-6 select-none items-center justify-center text-slate-400 dark:text-slate-500'
           aria-hidden='true'
         >
           ...
@@ -232,7 +230,11 @@ function generatePages(getPageHref, currentPage, totalPage) {
 
     if (startPage + dynamicGroupCount < totalPage) {
       pages.push(
-        <span key='end-ellipsis' aria-hidden='true'>
+        <span
+          key='end-ellipsis'
+          className='inline-flex h-10 w-6 select-none items-center justify-center text-slate-400 dark:text-slate-500'
+          aria-hidden='true'
+        >
           ...
         </span>
       )

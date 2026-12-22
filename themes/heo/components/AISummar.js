@@ -1,8 +1,17 @@
-import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import React, {
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState
+} from 'react'
 
 const TYPING_DELAY_MS = 25
 const PUNCTUATION_DELAY_MULTIPLIER = 6
 const PUNCTUATION_RE = /[，。！、？,.!?]/
+const useIsomorphicLayoutEffect =
+  typeof window !== 'undefined' ? useLayoutEffect : useEffect
 
 const AISummar = ({ post }) => {
   const summary = typeof post?.AISummar === 'string' ? post.AISummar.trim() : ''
@@ -20,7 +29,7 @@ const AISummar = ({ post }) => {
     setIsTyping(false)
   }, [chars.length])
 
-  useEffect(() => {
+  useIsomorphicLayoutEffect(() => {
     if (!chars.length) {
       setTypedLength(0)
       setIsTyping(false)
@@ -172,18 +181,10 @@ const AISummar = ({ post }) => {
           }`}
         >
           <p className='m-0 relative'>
-            {/* 完整原文保留在 DOM 与无障碍树中供 SSR/爬虫/读屏抓取，同时撑开最终高度防止打字过程引发布局抖动 */}
-            <span
-              className={
-                isTyping
-                  ? 'opacity-0 select-none pointer-events-none'
-                  : undefined
-              }
-            >
-              {summary}
-            </span>
+            {/* SSR/爬虫/读屏仍可读取完整原文；打字过程中仅用 sr-only 隐藏原文，让容器高度随实际打字内容自然增高 */}
+            <span className={isTyping ? 'sr-only' : undefined}>{summary}</span>
             {isTyping && (
-              <span aria-hidden='true' className='absolute inset-0 block'>
+              <span aria-hidden='true' className='block min-h-[1.75rem]'>
                 {chars.slice(0, typedLength).join('')}
                 <span className='blinking-cursor' />
               </span>

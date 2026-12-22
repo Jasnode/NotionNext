@@ -17,32 +17,45 @@ export function AnalyticsCard(props) {
   const siteVisitorTitle = siteConfig('HEO_SITE_VISITOR_TITLE', null, CONFIG)
 
   const { postCount } = props
-  return <>
-        <div className='text-md flex flex-col space-y-1 justify-center px-3'>
-            <div className='inline'>
-                <div className='flex justify-between'>
-                    <div>{postCountTitle}</div>
-                    <div>{postCount}</div>
-                </div>
-            </div>
-            <div className='inline'>
-                <div className='flex justify-between'>
-                    <div>{siteTimeTitle}</div>
-                    <div>{diffDays} 天</div>
-                </div>
-            </div>
-            <div className='hidden busuanzi_container_site_pv'>
-                <div className='flex justify-between'>
-                    <div>{siteVisitTitle}</div>
-                    <div className='busuanzi_value_site_pv' />
-                </div>
-            </div>
-            <div className='hidden busuanzi_container_site_uv'>
-                <div className='flex justify-between'>
-                    <div>{siteVisitorTitle}</div>
-                    <div className='busuanzi_value_site_uv' />
-                </div>
-            </div>
+  const tileClass =
+    'rounded-2xl border border-slate-100 bg-slate-50/85 px-3 py-2.5 dark:border-white/[0.06] dark:bg-white/[0.035]'
+
+  return (
+    <div className='grid grid-cols-2 gap-2.5'>
+      <div className={tileClass}>
+        <div className='text-[11.5px] font-medium text-slate-500 dark:text-slate-400'>
+          {postCountTitle}
         </div>
-        </>
+        <div className='mt-1 text-[17px] font-bold leading-tight tabular-nums text-slate-800 dark:text-slate-100'>
+          {postCount}
+        </div>
+      </div>
+
+      <div className={tileClass}>
+        <div className='text-[11.5px] font-medium text-slate-500 dark:text-slate-400'>
+          {siteTimeTitle}
+        </div>
+        <div className='mt-1 flex items-baseline gap-0.5 text-[17px] font-bold leading-tight tabular-nums text-slate-800 dark:text-slate-100'>
+          <span>{diffDays}</span>
+          <span className='text-xs font-medium text-slate-400 dark:text-slate-400'>
+            天
+          </span>
+        </div>
+      </div>
+
+      <div className={`hidden busuanzi_container_site_pv ${tileClass}`}>
+        <div className='text-[11.5px] font-medium text-slate-500 dark:text-slate-400'>
+          {siteVisitTitle}
+        </div>
+        <div className='busuanzi_value_site_pv mt-1 text-[17px] font-bold leading-tight tabular-nums text-slate-800 dark:text-slate-100' />
+      </div>
+
+      <div className={`hidden busuanzi_container_site_uv ${tileClass}`}>
+        <div className='text-[11.5px] font-medium text-slate-500 dark:text-slate-400'>
+          {siteVisitorTitle}
+        </div>
+        <div className='busuanzi_value_site_uv mt-1 text-[17px] font-bold leading-tight tabular-nums text-slate-800 dark:text-slate-100' />
+      </div>
+    </div>
+  )
 }

@@ -848,14 +848,169 @@ const Style = () => {
           background-size: 100% 2px, 100% 2px, 100% 1.5em;
       }
 
-      /* 侧栏与浮动目录共用内边距；Dialog 的 portal 位于 #theme-heo 之外。 */
-      #theme-heo .notion-table-of-contents-item[data-toc-id],
-      #heo-floating-toc .notion-table-of-contents-item[data-toc-id] {
-        padding-left: 10px;
-        padding-right: 10px;
+      /* Heo 文章目录（侧栏与浮动弹层共用，Dialog 的 portal 位于 #theme-heo 之外） */
+      .heo-toc-scroll {
+        scrollbar-width: thin;
+        scrollbar-color: transparent transparent;
+      }
+      .heo-toc-scroll:hover {
+        scrollbar-color: rgba(148, 163, 184, 0.36) transparent;
+      }
+      .heo-toc-scroll::-webkit-scrollbar {
+        width: 4px;
+      }
+      .heo-toc-scroll::-webkit-scrollbar-track {
+        background: transparent;
+        box-shadow: none;
+      }
+      .heo-toc-scroll::-webkit-scrollbar-thumb {
+        background: transparent;
+        border-radius: 9999px;
+      }
+      .heo-toc-scroll:hover::-webkit-scrollbar-thumb {
+        background: rgba(148, 163, 184, 0.42);
+      }
+      .dark .heo-toc-scroll:hover::-webkit-scrollbar-thumb {
+        background: rgba(148, 163, 184, 0.25);
       }
 
-      /* 压掉 react-notion-x 自带的灰色 hover（--bg-color-0），hover 色与选中色保持一致 */
+      .heo-toc-hover-pill,
+      .heo-toc-active-pill {
+        position: absolute;
+        left: 0;
+        right: 0;
+        top: 0;
+        border-radius: 0.75rem;
+        pointer-events: none;
+        will-change: transform, height, opacity;
+      }
+
+      .heo-toc-hover-pill {
+        z-index: 1;
+        background-color: rgba(37, 99, 235, 0.08);
+        box-shadow: inset 0 0 0 1px rgba(37, 99, 235, 0.14);
+        transition: opacity 0.14s ease;
+      }
+
+      .heo-toc-hover-pill.is-animated {
+        transition:
+          transform 0.2s cubic-bezier(0.22, 1, 0.36, 1),
+          height 0.2s cubic-bezier(0.22, 1, 0.36, 1),
+          opacity 0.14s ease;
+      }
+
+      .dark .heo-toc-hover-pill {
+        background-color: rgba(96, 165, 250, 0.12);
+        box-shadow: inset 0 0 0 1px rgba(147, 197, 253, 0.16);
+      }
+
+      .heo-toc-active-pill {
+        z-index: 2;
+        background-color: rgba(37, 99, 235, 0.14);
+        box-shadow: inset 0 0 0 1px rgba(37, 99, 235, 0.28);
+        transition:
+          opacity 0.16s ease,
+          background-color 0.16s ease,
+          box-shadow 0.16s ease;
+      }
+
+      .heo-toc-active-pill.is-animated {
+        transition:
+          transform 0.24s cubic-bezier(0.22, 1, 0.36, 1),
+          height 0.24s cubic-bezier(0.22, 1, 0.36, 1),
+          opacity 0.16s ease,
+          background-color 0.16s ease,
+          box-shadow 0.16s ease;
+      }
+
+      .heo-toc-nav.is-hovering-active .heo-toc-active-pill {
+        background-color: rgba(37, 99, 235, 0.18);
+        box-shadow: inset 0 0 0 1px rgba(37, 99, 235, 0.34);
+      }
+
+      .dark .heo-toc-active-pill {
+        background-color: rgba(96, 165, 250, 0.22);
+        box-shadow: inset 0 0 0 1px rgba(147, 197, 253, 0.34);
+      }
+
+      .dark .heo-toc-nav.is-hovering-active .heo-toc-active-pill {
+        background-color: rgba(96, 165, 250, 0.27);
+        box-shadow: inset 0 0 0 1px rgba(147, 197, 253, 0.44);
+      }
+
+      .heo-toc-item {
+        position: relative;
+        z-index: 3;
+        display: flex;
+        align-items: center;
+        width: 100%;
+        border-radius: 0.75rem;
+        text-decoration: none;
+        user-select: none;
+        transition:
+          color 0.15s ease,
+          background-color 0.15s ease;
+      }
+
+      /* 降级：无滑动层测量值时的悬停与激活态 */
+      @media (hover: hover) and (pointer: fine) {
+        .heo-toc-nav:not(.has-hover-pill) .heo-toc-item:not(.is-active):hover {
+          background-color: rgba(37, 99, 235, 0.08);
+          box-shadow: inset 0 0 0 1px rgba(37, 99, 235, 0.14);
+        }
+
+        .dark .heo-toc-nav:not(.has-hover-pill) .heo-toc-item:not(.is-active):hover {
+          background-color: rgba(96, 165, 250, 0.12);
+          box-shadow: inset 0 0 0 1px rgba(147, 197, 253, 0.16);
+        }
+
+        .heo-toc-item:not(.is-active):hover {
+          color: #3a86ff;
+        }
+
+        .dark .heo-toc-item:not(.is-active):hover {
+          color: #93c5fd;
+        }
+      }
+
+      .heo-toc-nav:not(.has-active-pill) .heo-toc-item.is-active {
+        background-color: rgba(37, 99, 235, 0.14);
+        box-shadow: inset 0 0 0 1px rgba(37, 99, 235, 0.28);
+      }
+
+      .dark .heo-toc-nav:not(.has-active-pill) .heo-toc-item.is-active {
+        background-color: rgba(96, 165, 250, 0.22);
+        box-shadow: inset 0 0 0 1px rgba(147, 197, 253, 0.34);
+      }
+
+      .heo-toc-item.is-active {
+        color: #3a86ff;
+      }
+
+      .dark .heo-toc-item.is-active {
+        color: #bfdbfe;
+      }
+
+      .heo-toc-item:focus-visible {
+        outline: none;
+        box-shadow: inset 0 0 0 1.5px rgba(37, 99, 235, 0.55);
+      }
+
+      .dark .heo-toc-item:focus-visible {
+        box-shadow: inset 0 0 0 1.5px rgba(147, 197, 253, 0.65);
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        .heo-toc-hover-pill,
+        .heo-toc-hover-pill.is-animated,
+        .heo-toc-active-pill,
+        .heo-toc-active-pill.is-animated,
+        .heo-toc-item {
+          transition: none;
+        }
+      }
+
+      /* 压掉 react-notion-x 正文内目录块自带的灰色 hover（--bg-color-0） */
       .notion-table-of-contents-item:hover {
         background-color: #ebf4ff !important;
       }
@@ -1827,6 +1982,1067 @@ const Style = () => {
         #theme-heo .heo-reward__pop,
         #theme-heo .heo-reward__item,
         #theme-heo .heo-reward__code {
+          transition: none;
+        }
+      }
+
+      /* =====================================================================
+       * Waline 评论区美化（参考页脚三联光感柔彩瓷釉 Bento，适配 Heo 明暗双色）
+       * ===================================================================== */
+      #theme-heo [data-waline] {
+        --waline-font-size: 0.9375rem;
+        --waline-white: #ffffff;
+        --waline-theme-color: #2563eb;
+        --waline-active-color: #1d4ed8;
+        --waline-color: #161c33;
+        --waline-dark-grey: #444e6b;
+        --waline-light-grey: #64748b;
+        --waline-bg-color: #ffffff;
+        --waline-bg-color-light: rgba(37, 99, 235, 0.055);
+        --waline-bg-color-hover: rgba(37, 99, 235, 0.09);
+        --waline-border-color: rgba(37, 99, 235, 0.14);
+        --waline-border: 1px solid var(--waline-border-color);
+        --waline-disable-bg-color: #f1f5f9;
+        --waline-disable-color: #94a3b8;
+        --waline-code-bg-color: #1e293b;
+        --waline-bq-color: rgba(37, 99, 235, 0.28);
+        --waline-badge-color: #1d4ed8;
+        --waline-badge-font-size: 0.72em;
+        --waline-info-bg-color: rgba(37, 99, 235, 0.07);
+        --waline-info-color: #475569;
+        --waline-info-font-size: 0.72em;
+        --waline-avatar-size: 2.75rem;
+        --waline-m-avatar-size: 2.25rem;
+        --waline-avatar-radius: 9999px;
+        --waline-box-shadow: none;
+        color: var(--waline-color);
+      }
+
+      html.dark #theme-heo [data-waline] {
+        --waline-theme-color: #60a5fa;
+        --waline-active-color: #93c5fd;
+        --waline-color: #e2e8f0;
+        --waline-dark-grey: #cbd5e1;
+        --waline-light-grey: #94a3b8;
+        --waline-bg-color: #13203a;
+        --waline-bg-color-light: rgba(59, 130, 246, 0.12);
+        --waline-bg-color-hover: rgba(59, 130, 246, 0.18);
+        --waline-border-color: rgba(96, 165, 250, 0.22);
+        --waline-border: 1px solid var(--waline-border-color);
+        --waline-disable-bg-color: rgba(30, 58, 138, 0.22);
+        --waline-disable-color: #64748b;
+        --waline-code-bg-color: #0b1325;
+        --waline-bq-color: rgba(96, 165, 250, 0.42);
+        --waline-badge-color: #93c5fd;
+        --waline-info-bg-color: rgba(59, 130, 246, 0.14);
+        --waline-info-color: #93c5fd;
+      }
+
+      /* 1. 文章表态（Reaction）瓷釉卡片 */
+      #theme-heo [data-waline] .wl-reaction {
+        box-sizing: border-box;
+        overflow: visible;
+        margin: 0 0 1.25rem;
+        padding: 1.1rem 1.25rem 1.15rem;
+        border-radius: 22px;
+        background: linear-gradient(155deg, #ffffff 28%, #f2efff 100%);
+        box-shadow:
+          inset 0 1px 0 rgba(255, 255, 255, 0.96),
+          inset 0 -1px 0 rgba(28, 43, 89, 0.03),
+          0 0 0 1px rgba(91, 63, 209, 0.13),
+          0 10px 26px -16px rgba(91, 63, 209, 0.14);
+      }
+
+      html.dark #theme-heo [data-waline] .wl-reaction {
+        background: linear-gradient(
+          155deg,
+          rgba(139, 92, 246, 0.16) 0%,
+          #161b2e 54%,
+          #111827 100%
+        );
+        box-shadow:
+          inset 0 1px 0 rgba(255, 255, 255, 0.09),
+          0 0 0 1px rgba(167, 139, 250, 0.24),
+          0 14px 30px -16px rgba(2, 6, 23, 0.55);
+      }
+
+      #theme-heo [data-waline] .wl-reaction-title {
+        margin: 0 0 0.85rem;
+        font-size: 0.9rem;
+        font-weight: 600;
+        letter-spacing: 0.02em;
+        color: #161c33;
+      }
+
+      html.dark #theme-heo [data-waline] .wl-reaction-title {
+        color: #f1f5f9;
+      }
+
+      #theme-heo [data-waline] .wl-reaction-list {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 0.65rem;
+        padding: 0;
+      }
+
+      #theme-heo [data-waline] .wl-reaction-item {
+        position: relative;
+        box-sizing: border-box;
+        display: inline-flex;
+        flex-direction: row;
+        align-items: center;
+        justify-content: center;
+        gap: 0.5rem;
+        padding: 0.42rem 0.9rem 0.42rem 0.6rem;
+        border-radius: 9999px;
+        background: linear-gradient(180deg, #ffffff 0%, #fafbff 100%);
+        box-shadow:
+          inset 0 1px 0 rgba(255, 255, 255, 0.96),
+          0 0 0 1px rgba(28, 43, 89, 0.09),
+          0 2px 8px rgba(28, 43, 89, 0.045);
+        transition:
+          background 0.2s ease,
+          box-shadow 0.2s ease,
+          color 0.2s ease;
+      }
+
+      #theme-heo [data-waline] .wl-reaction-item:hover {
+        background: #ffffff;
+        box-shadow:
+          inset 0 1px 0 rgba(255, 255, 255, 0.98),
+          0 0 0 1px rgba(91, 63, 209, 0.28),
+          0 6px 16px -8px rgba(91, 63, 209, 0.2);
+      }
+
+      #theme-heo [data-waline] .wl-reaction-item.active {
+        background: linear-gradient(180deg, #f3f0ff 0%, #eae4ff 100%);
+        box-shadow:
+          inset 0 1px 0 rgba(255, 255, 255, 0.9),
+          0 0 0 1.5px rgba(91, 63, 209, 0.4);
+      }
+
+      html.dark #theme-heo [data-waline] .wl-reaction-item {
+        background: rgba(255, 255, 255, 0.045);
+        box-shadow:
+          inset 0 1px 0 rgba(255, 255, 255, 0.09),
+          0 0 0 1px rgba(167, 139, 250, 0.22);
+      }
+
+      html.dark #theme-heo [data-waline] .wl-reaction-item:hover {
+        background: rgba(139, 92, 246, 0.18);
+        box-shadow:
+          inset 0 1px 0 rgba(255, 255, 255, 0.14),
+          0 0 0 1px rgba(196, 181, 253, 0.42);
+      }
+
+      html.dark #theme-heo [data-waline] .wl-reaction-item.active {
+        background: rgba(139, 92, 246, 0.28);
+        box-shadow:
+          inset 0 1px 0 rgba(255, 255, 255, 0.18),
+          0 0 0 1.5px rgba(196, 181, 253, 0.58);
+      }
+
+      #theme-heo [data-waline] .wl-reaction-img {
+        display: contents;
+      }
+
+      #theme-heo [data-waline] .wl-reaction-img img {
+        order: 1;
+        width: 26px;
+        height: 26px;
+        flex-shrink: 0;
+      }
+
+      html.dark #theme-heo [data-waline] .wl-reaction-img img {
+        filter: drop-shadow(0 0 1px rgba(255, 255, 255, 0.92))
+          drop-shadow(0 0 2.5px rgba(226, 232, 240, 0.45));
+      }
+
+      #theme-heo [data-waline] .wl-reaction-item:hover img,
+      #theme-heo [data-waline] .wl-reaction-item.active img {
+        transform: scale(1.12);
+      }
+
+      #theme-heo [data-waline] .wl-reaction-text {
+        order: 2;
+        margin: 0;
+        font-size: 0.8125rem;
+        font-weight: 500;
+        line-height: 1.2;
+        white-space: nowrap;
+        color: #334155;
+      }
+
+      #theme-heo [data-waline] .wl-reaction-text:empty {
+        display: none;
+      }
+
+      #theme-heo [data-waline] .wl-reaction-item.active .wl-reaction-text {
+        color: #5b3fd1;
+        font-weight: 600;
+      }
+
+      html.dark #theme-heo [data-waline] .wl-reaction-text {
+        color: #e2e8f0;
+      }
+
+      html.dark #theme-heo [data-waline] .wl-reaction-item:hover .wl-reaction-text {
+        color: #ffffff;
+      }
+
+      html.dark #theme-heo [data-waline] .wl-reaction-item.active .wl-reaction-text {
+        color: #ede9fe;
+        font-weight: 600;
+      }
+
+      #theme-heo [data-waline] .wl-reaction-votes {
+        order: 3;
+        position: static;
+        inset: auto;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-width: 1rem;
+        height: auto;
+        padding: 0;
+        border: none;
+        border-radius: 0;
+        background: transparent;
+        color: #475569;
+        font-size: 0.8125rem;
+        font-weight: 600;
+        line-height: 1;
+        font-variant-numeric: tabular-nums;
+      }
+
+      html.dark #theme-heo [data-waline] .wl-reaction-votes {
+        background: transparent;
+        color: #cbd5e1;
+      }
+
+      #theme-heo [data-waline] .wl-reaction-item.active .wl-reaction-votes {
+        background: transparent;
+        color: #5b3fd1;
+      }
+
+      html.dark #theme-heo [data-waline] .wl-reaction-item.active .wl-reaction-votes {
+        background: transparent;
+        color: #ddd6fe;
+      }
+
+      #theme-heo [data-waline] .wl-reaction-loading {
+        order: 3;
+        position: static;
+        inset: auto;
+        width: 16px;
+        height: 16px;
+      }
+
+      /* 2. 评论输入面板（瓷釉主卡片） */
+      #theme-heo [data-waline] .wl-comment {
+        gap: 0.75rem;
+        margin-bottom: 1.25rem;
+      }
+
+      #theme-heo [data-waline] .wl-panel {
+        box-sizing: border-box;
+        margin: 0;
+        border: none;
+        border-radius: 22px;
+        background: linear-gradient(155deg, #ffffff 30%, #f1f6ff 100%);
+        box-shadow:
+          inset 0 1px 0 rgba(255, 255, 255, 0.96),
+          inset 0 -1px 0 rgba(28, 43, 89, 0.03),
+          0 0 0 1px rgba(37, 99, 235, 0.14),
+          0 10px 26px -16px rgba(37, 99, 235, 0.14);
+        transition: box-shadow 0.2s ease;
+      }
+
+      #theme-heo [data-waline] .wl-panel:focus-within {
+        box-shadow:
+          inset 0 1px 0 rgba(255, 255, 255, 0.98),
+          0 0 0 1.5px rgba(37, 99, 235, 0.34),
+          0 14px 30px -16px rgba(37, 99, 235, 0.2);
+      }
+
+      html.dark #theme-heo [data-waline] .wl-panel {
+        background: linear-gradient(
+          155deg,
+          rgba(37, 99, 235, 0.16) 0%,
+          #161e31 54%,
+          #111827 100%
+        );
+        box-shadow:
+          inset 0 1px 0 rgba(255, 255, 255, 0.09),
+          0 0 0 1px rgba(96, 165, 250, 0.22),
+          0 14px 30px -16px rgba(2, 6, 23, 0.58);
+      }
+
+      html.dark #theme-heo [data-waline] .wl-panel:focus-within {
+        box-shadow:
+          inset 0 1px 0 rgba(255, 255, 255, 0.12),
+          0 0 0 1.5px rgba(96, 165, 250, 0.46),
+          0 16px 34px -16px rgba(37, 99, 235, 0.28);
+      }
+
+      #theme-heo [data-waline] .wl-header {
+        box-sizing: border-box;
+        padding: 0.35rem 0.6rem;
+        border-bottom: 1px solid rgba(37, 99, 235, 0.1);
+        border-top-left-radius: 22px;
+        border-top-right-radius: 22px;
+      }
+
+      html.dark #theme-heo [data-waline] .wl-header {
+        background: rgba(255, 255, 255, 0.02);
+        border-bottom-color: rgba(148, 163, 184, 0.14);
+      }
+
+      #theme-heo [data-waline] .wl-header-item {
+        align-items: center;
+      }
+
+      #theme-heo [data-waline] .wl-header-item + .wl-header-item {
+        border-inline-start: 1px solid rgba(37, 99, 235, 0.08);
+      }
+
+      html.dark #theme-heo [data-waline] .wl-header-item + .wl-header-item {
+        border-inline-start-color: rgba(148, 163, 184, 0.14);
+      }
+
+      #theme-heo [data-waline] .wl-header label {
+        padding: 0.5rem 0.4rem 0.5rem 0.65rem;
+        font-size: 0.78rem;
+        font-weight: 500;
+        color: #444e6b;
+      }
+
+      html.dark #theme-heo [data-waline] .wl-header label {
+        color: #94a3b8;
+      }
+
+      #theme-heo [data-waline] .wl-header input {
+        padding: 0.5rem 0.55rem;
+        border-radius: 10px;
+        font-size: 0.85rem;
+        color: #161c33;
+      }
+
+      html.dark #theme-heo [data-waline] .wl-header input {
+        color: #f1f5f9;
+      }
+
+      #theme-heo [data-waline] .wl-editor {
+        width: calc(100% - 1.5rem);
+        min-height: 7.5rem;
+        margin: 0.75rem 0.75rem 0.35rem;
+        padding: 0.75rem 0.9rem;
+        border-radius: 14px;
+        background: rgba(255, 255, 255, 0.58);
+        font-size: 0.9rem;
+        line-height: 1.7;
+        color: #161c33;
+      }
+
+      #theme-heo [data-waline] .wl-editor:focus {
+        background: rgba(255, 255, 255, 0.88);
+      }
+
+      html.dark #theme-heo [data-waline] .wl-editor {
+        background: rgba(9, 15, 30, 0.52);
+        box-shadow:
+          inset 0 1px 2px rgba(2, 6, 23, 0.42),
+          0 0 0 1px rgba(96, 165, 250, 0.16);
+        color: #f1f5f9;
+      }
+
+      html.dark #theme-heo [data-waline] .wl-editor:focus {
+        background: rgba(9, 15, 30, 0.7);
+        box-shadow:
+          inset 0 1px 2px rgba(2, 6, 23, 0.5),
+          0 0 0 1px rgba(96, 165, 250, 0.42);
+      }
+
+      #theme-heo [data-waline] .wl-preview {
+        margin: 0 0.75rem 0.5rem;
+        padding: 0.75rem 0.9rem;
+        border-radius: 14px;
+        background: rgba(255, 255, 255, 0.72);
+        box-shadow: 0 0 0 1px rgba(37, 99, 235, 0.1);
+      }
+
+      html.dark #theme-heo [data-waline] .wl-preview {
+        background: rgba(9, 15, 30, 0.5);
+        box-shadow: 0 0 0 1px rgba(96, 165, 250, 0.18);
+      }
+
+      #theme-heo [data-waline] .wl-editor::placeholder,
+      #theme-heo [data-waline] .wl-input::placeholder {
+        color: #94a3b8;
+      }
+
+      html.dark #theme-heo [data-waline] .wl-editor::placeholder,
+      html.dark #theme-heo [data-waline] .wl-input::placeholder {
+        color: #64748b;
+      }
+
+      /* 3. 工具栏与按钮（胶囊瓷釉风格） */
+      #theme-heo [data-waline] .wl-footer {
+        align-items: center;
+        gap: 0.5rem;
+        margin: 0.35rem 0.75rem 0.75rem;
+      }
+
+      #theme-heo [data-waline] .wl-actions {
+        align-items: center;
+        gap: 0.25rem;
+      }
+
+      #theme-heo [data-waline] .wl-action {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 2rem;
+        height: 2rem;
+        margin: 0;
+        border-radius: 10px;
+        color: #444e6b;
+        transition:
+          color 0.18s ease,
+          background-color 0.18s ease;
+      }
+
+      #theme-heo [data-waline] .wl-action svg {
+        display: block;
+      }
+
+      #theme-heo [data-waline] .wl-action:hover,
+      #theme-heo [data-waline] .wl-action.active {
+        color: #2563eb;
+        background: rgba(37, 99, 235, 0.1);
+      }
+
+      html.dark #theme-heo [data-waline] .wl-action {
+        color: #94a3b8;
+      }
+
+      html.dark #theme-heo [data-waline] .wl-action:hover,
+      html.dark #theme-heo [data-waline] .wl-action.active {
+        color: #93c5fd;
+        background: rgba(96, 165, 250, 0.16);
+      }
+
+      #theme-heo [data-waline] .wl-info {
+        align-items: center;
+        gap: 0.5rem;
+      }
+
+      #theme-heo [data-waline] .wl-text-number {
+        color: #64748b;
+        font-size: 0.75rem;
+        font-variant-numeric: tabular-nums;
+      }
+
+      html.dark #theme-heo [data-waline] .wl-text-number {
+        color: #94a3b8;
+      }
+
+      #theme-heo [data-waline] .wl-btn {
+        border: none;
+        border-radius: 9999px;
+        padding: 0.45rem 1.05rem;
+        font-size: 0.8125rem;
+        font-weight: 500;
+        color: #161c33;
+        background: linear-gradient(180deg, #ffffff 0%, #f9fbff 100%);
+        box-shadow:
+          inset 0 1px 0 rgba(255, 255, 255, 0.96),
+          0 0 0 1px rgba(28, 43, 89, 0.1),
+          0 2px 8px rgba(28, 43, 89, 0.045);
+        transition:
+          color 0.2s ease,
+          background-color 0.2s ease,
+          box-shadow 0.2s ease,
+          filter 0.2s ease;
+      }
+
+      #theme-heo [data-waline] .wl-btn:hover,
+      #theme-heo [data-waline] .wl-btn:active {
+        color: #2563eb;
+        box-shadow:
+          inset 0 1px 0 rgba(255, 255, 255, 0.96),
+          0 0 0 1px rgba(37, 99, 235, 0.28),
+          0 6px 16px -6px rgba(37, 99, 235, 0.16);
+      }
+
+      html.dark #theme-heo [data-waline] .wl-btn {
+        color: #dbeafe;
+        background: rgba(30, 58, 138, 0.32);
+        box-shadow:
+          inset 0 1px 0 rgba(191, 219, 254, 0.16),
+          0 0 0 1px rgba(96, 165, 250, 0.28);
+      }
+
+      html.dark #theme-heo [data-waline] .wl-btn:hover,
+      html.dark #theme-heo [data-waline] .wl-btn:active {
+        color: #ffffff;
+        background: rgba(37, 99, 235, 0.4);
+        box-shadow:
+          inset 0 1px 0 rgba(219, 234, 254, 0.24),
+          0 0 0 1px rgba(147, 197, 253, 0.48);
+      }
+
+      #theme-heo [data-waline] .wl-btn.primary,
+      html.dark #theme-heo [data-waline] .wl-btn.primary {
+        color: #ffffff;
+        background: linear-gradient(180deg, #3b82f6 0%, #2563eb 100%);
+        box-shadow:
+          inset 0 1px 0 rgba(255, 255, 255, 0.34),
+          0 2px 4px rgba(37, 99, 235, 0.16),
+          0 8px 18px -4px rgba(37, 99, 235, 0.28);
+      }
+
+      #theme-heo [data-waline] .wl-btn.primary:hover,
+      #theme-heo [data-waline] .wl-btn.primary:active,
+      html.dark #theme-heo [data-waline] .wl-btn.primary:hover,
+      html.dark #theme-heo [data-waline] .wl-btn.primary:active {
+        color: #ffffff;
+        background: linear-gradient(180deg, #3b82f6 0%, #2563eb 100%);
+        filter: brightness(1.08);
+        box-shadow:
+          inset 0 1px 0 rgba(255, 255, 255, 0.4),
+          0 4px 10px rgba(37, 99, 235, 0.24),
+          0 12px 24px -6px rgba(37, 99, 235, 0.36);
+      }
+
+      #theme-heo [data-waline] .wl-btn:disabled,
+      #theme-heo [data-waline] .wl-btn.primary:disabled,
+      html.dark #theme-heo [data-waline] .wl-btn:disabled,
+      html.dark #theme-heo [data-waline] .wl-btn.primary:disabled {
+        filter: none;
+        opacity: 0.6;
+        color: var(--waline-disable-color);
+        background: var(--waline-disable-bg-color);
+        box-shadow: 0 0 0 1px var(--waline-border-color);
+      }
+
+      /* 4. 表情面板外观（不覆盖 globals.css 的定位与网格规则） */
+      #theme-heo [data-waline] .wl-emoji-popup {
+        border: 1px solid rgba(37, 99, 235, 0.16);
+        background: rgba(255, 255, 255, 0.96);
+        backdrop-filter: blur(12px);
+        box-shadow:
+          inset 0 1px 0 rgba(255, 255, 255, 0.96),
+          0 16px 36px -14px rgba(28, 43, 89, 0.18);
+      }
+
+      html.dark #theme-heo [data-waline] .wl-emoji-popup {
+        border-color: rgba(96, 165, 250, 0.28);
+        background: rgba(15, 23, 42, 0.96);
+        box-shadow:
+          inset 0 1px 0 rgba(191, 219, 254, 0.12),
+          0 18px 40px -14px rgba(2, 6, 23, 0.72);
+      }
+
+      #theme-heo [data-waline] .wl-emoji-popup .wl-tab-wrapper button:hover {
+        background: rgba(37, 99, 235, 0.1);
+      }
+
+      html.dark #theme-heo [data-waline] .wl-emoji-popup .wl-tab-wrapper button:hover {
+        background: rgba(59, 130, 246, 0.2);
+      }
+
+      #theme-heo [data-waline] .wl-emoji-popup .wl-tabs {
+        border-top: 1px solid rgba(37, 99, 235, 0.1);
+        background: rgba(241, 246, 255, 0.6);
+      }
+
+      html.dark #theme-heo [data-waline] .wl-emoji-popup .wl-tabs {
+        border-top-color: rgba(96, 165, 250, 0.18);
+        background: rgba(9, 15, 30, 0.6);
+      }
+
+      #theme-heo [data-waline] .wl-emoji-popup .wl-tab.active {
+        background: rgba(37, 99, 235, 0.14);
+      }
+
+      html.dark #theme-heo [data-waline] .wl-emoji-popup .wl-tab.active {
+        background: rgba(59, 130, 246, 0.26);
+      }
+
+      /* 5. 评论数与排序栏 */
+      #theme-heo [data-waline] .wl-meta-head {
+        padding: 0.25rem 0.15rem 0.75rem;
+      }
+
+      #theme-heo [data-waline] .wl-count {
+        font-size: 1.05rem;
+        font-weight: 600;
+        font-variant-numeric: tabular-nums;
+        color: #161c33;
+      }
+
+      html.dark #theme-heo [data-waline] .wl-count {
+        color: #f1f5f9;
+      }
+
+      #theme-heo [data-waline] .wl-sort {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.25rem;
+      }
+
+      #theme-heo [data-waline] .wl-sort li {
+        padding: 0.2rem 0.65rem;
+        border-radius: 9999px;
+        font-size: 0.75rem;
+        font-weight: 500;
+        color: #64748b;
+        transition:
+          color 0.18s ease,
+          background-color 0.18s ease;
+      }
+
+      #theme-heo [data-waline] .wl-sort li + li {
+        margin-inline-start: 0;
+      }
+
+      #theme-heo [data-waline] .wl-sort li:hover {
+        color: #2563eb;
+        background: rgba(37, 99, 235, 0.07);
+      }
+
+      #theme-heo [data-waline] .wl-sort li.active {
+        color: #1d4ed8;
+        background: rgba(37, 99, 235, 0.11);
+      }
+
+      html.dark #theme-heo [data-waline] .wl-sort li {
+        color: #94a3b8;
+      }
+
+      html.dark #theme-heo [data-waline] .wl-sort li:hover {
+        color: #93c5fd;
+        background: rgba(96, 165, 250, 0.12);
+      }
+
+      html.dark #theme-heo [data-waline] .wl-sort li.active {
+        color: #93c5fd;
+        background: rgba(96, 165, 250, 0.18);
+      }
+
+      /* 6. 评论列表独立瓷釉卡片 */
+      #theme-heo [data-waline] .wl-cards > .wl-card-item {
+        box-sizing: border-box;
+        padding: 1rem 1.15rem;
+        margin-bottom: 0.875rem;
+        border-radius: 20px;
+        background: linear-gradient(155deg, #ffffff 38%, #f5f9ff 100%);
+        box-shadow:
+          inset 0 1px 0 rgba(255, 255, 255, 0.96),
+          inset 0 -1px 0 rgba(28, 43, 89, 0.025),
+          0 0 0 1px rgba(37, 99, 235, 0.11),
+          0 8px 22px -16px rgba(37, 99, 235, 0.12);
+        transition: box-shadow 0.2s ease;
+      }
+
+      #theme-heo [data-waline] .wl-cards > .wl-card-item:hover {
+        box-shadow:
+          inset 0 1px 0 rgba(255, 255, 255, 0.96),
+          0 0 0 1px rgba(37, 99, 235, 0.22),
+          0 10px 24px -14px rgba(37, 99, 235, 0.16);
+      }
+
+      html.dark #theme-heo [data-waline] .wl-cards > .wl-card-item {
+        background: linear-gradient(
+          155deg,
+          rgba(59, 130, 246, 0.12) 0%,
+          rgba(23, 37, 68, 0.68) 54%,
+          rgba(15, 23, 42, 0.86) 100%
+        );
+        box-shadow:
+          inset 0 1px 0 rgba(191, 219, 254, 0.12),
+          0 0 0 1px rgba(96, 165, 250, 0.2),
+          0 12px 26px -16px rgba(2, 6, 23, 0.6);
+      }
+
+      html.dark #theme-heo [data-waline] .wl-cards > .wl-card-item:hover {
+        box-shadow:
+          inset 0 1px 0 rgba(191, 219, 254, 0.18),
+          0 0 0 1px rgba(96, 165, 250, 0.38),
+          0 14px 30px -16px rgba(2, 6, 23, 0.68);
+      }
+
+      #theme-heo [data-waline] .wl-card {
+        padding-bottom: 0;
+        border-bottom: none;
+      }
+
+      #theme-heo [data-waline] .wl-cards .wl-user .wl-user-avatar {
+        box-sizing: border-box;
+        border: 2px solid rgba(255, 255, 255, 0.92);
+        box-shadow: 0 0 0 1px rgba(37, 99, 235, 0.14);
+      }
+
+      html.dark #theme-heo [data-waline] .wl-cards .wl-user .wl-user-avatar {
+        border-color: rgba(30, 41, 59, 0.9);
+        box-shadow: 0 0 0 1px rgba(96, 165, 250, 0.25);
+      }
+
+      #theme-heo [data-waline] .wl-card .wl-nick {
+        font-weight: 600;
+        font-size: 0.9rem;
+        color: #161c33;
+      }
+
+      #theme-heo [data-waline] .wl-card a.wl-nick {
+        color: #1d4ed8;
+      }
+
+      html.dark #theme-heo [data-waline] .wl-card .wl-nick {
+        color: #f1f5f9;
+      }
+
+      html.dark #theme-heo [data-waline] .wl-card a.wl-nick {
+        color: #93c5fd;
+      }
+
+      #theme-heo [data-waline] .wl-badge {
+        margin-inline-start: 0.4rem;
+        margin-inline-end: 0.4rem;
+        padding: 0.05rem 0.55rem;
+        border: none;
+        border-radius: 9999px;
+        background: rgba(37, 99, 235, 0.1);
+        color: #1d4ed8;
+        font-weight: 500;
+        box-shadow: inset 0 0 0 1px rgba(37, 99, 235, 0.18);
+      }
+
+      html.dark #theme-heo [data-waline] .wl-badge {
+        background: rgba(59, 130, 246, 0.22);
+        color: #bfdbfe;
+        box-shadow: inset 0 0 0 1px rgba(147, 197, 253, 0.32);
+      }
+
+      #theme-heo [data-waline] .wl-card .wl-time {
+        font-size: 0.75rem;
+        color: #64748b;
+      }
+
+      html.dark #theme-heo [data-waline] .wl-card .wl-time {
+        color: #94a3b8;
+      }
+
+      #theme-heo [data-waline] .wl-card .wl-meta {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 0.4rem;
+        margin-top: 0.35rem;
+      }
+
+      #theme-heo [data-waline] .wl-card .wl-meta > span {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.3rem;
+        margin-inline-end: 0;
+        padding: 0.18rem 0.55rem;
+        border-radius: 9999px;
+        font-size: 0.7rem;
+        font-weight: 500;
+        line-height: 1.35;
+        background: rgba(37, 99, 235, 0.075);
+        color: #334155;
+        box-shadow: inset 0 0 0 1px rgba(37, 99, 235, 0.14);
+      }
+
+      #theme-heo [data-waline] .wl-card .wl-meta > span:empty {
+        display: none;
+      }
+
+      #theme-heo [data-waline] .wl-card .wl-meta > span::before {
+        content: '';
+        display: inline-block;
+        width: 0.75rem;
+        height: 0.75rem;
+        flex-shrink: 0;
+        background-color: currentColor;
+        opacity: 0.8;
+        -webkit-mask-repeat: no-repeat;
+        -webkit-mask-position: center;
+        -webkit-mask-size: contain;
+        mask-repeat: no-repeat;
+        mask-position: center;
+        mask-size: contain;
+      }
+
+      /* 归属地（天蓝瓷釉微标） */
+      #theme-heo [data-waline] .wl-card .wl-meta > span.wl-addr {
+        background: rgba(37, 99, 235, 0.08);
+        color: #1d4ed8;
+        box-shadow: inset 0 0 0 1px rgba(37, 99, 235, 0.16);
+      }
+
+      #theme-heo [data-waline] .wl-card .wl-meta > span.wl-addr::before {
+        -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z'/%3E%3Ccircle cx='12' cy='10' r='3'/%3E%3C/svg%3E");
+        mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z'/%3E%3Ccircle cx='12' cy='10' r='3'/%3E%3C/svg%3E");
+      }
+
+      /* 浏览器（薰衣草紫瓷釉微标） */
+      #theme-heo [data-waline] .wl-card .wl-meta > span.wl-browser {
+        background: rgba(91, 63, 209, 0.08);
+        color: #5b3fd1;
+        box-shadow: inset 0 0 0 1px rgba(91, 63, 209, 0.16);
+      }
+
+      #theme-heo [data-waline] .wl-card .wl-meta > span.wl-browser::before {
+        -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='10'/%3E%3Cpath d='M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20'/%3E%3Cpath d='M2 12h20'/%3E%3C/svg%3E");
+        mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='10'/%3E%3Cpath d='M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20'/%3E%3Cpath d='M2 12h20'/%3E%3C/svg%3E");
+      }
+
+      /* 操作系统（樱粉/青黛瓷釉微标） */
+      #theme-heo [data-waline] .wl-card .wl-meta > span.wl-os {
+        background: rgba(14, 116, 144, 0.08);
+        color: #0e7490;
+        box-shadow: inset 0 0 0 1px rgba(14, 116, 144, 0.16);
+      }
+
+      #theme-heo [data-waline] .wl-card .wl-meta > span.wl-os::before {
+        -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='2' y='3' width='20' height='14' rx='2'/%3E%3Cpath d='M8 21h8'/%3E%3Cpath d='M12 17v4'/%3E%3C/svg%3E");
+        mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='2' y='3' width='20' height='14' rx='2'/%3E%3Cpath d='M8 21h8'/%3E%3Cpath d='M12 17v4'/%3E%3C/svg%3E");
+      }
+
+      html.dark #theme-heo [data-waline] .wl-card .wl-meta > span {
+        background: rgba(59, 130, 246, 0.14);
+        color: #cbd5e1;
+        box-shadow: inset 0 0 0 1px rgba(96, 165, 250, 0.22);
+      }
+
+      html.dark #theme-heo [data-waline] .wl-card .wl-meta > span.wl-addr {
+        background: rgba(59, 130, 246, 0.15);
+        color: #93c5fd;
+        box-shadow: inset 0 0 0 1px rgba(96, 165, 250, 0.26);
+      }
+
+      html.dark #theme-heo [data-waline] .wl-card .wl-meta > span.wl-browser {
+        background: rgba(139, 92, 246, 0.16);
+        color: #c4b5fd;
+        box-shadow: inset 0 0 0 1px rgba(167, 139, 250, 0.28);
+      }
+
+      html.dark #theme-heo [data-waline] .wl-card .wl-meta > span.wl-os {
+        background: rgba(20, 184, 166, 0.14);
+        color: #5eead4;
+        box-shadow: inset 0 0 0 1px rgba(45, 212, 191, 0.24);
+      }
+
+      #theme-heo [data-waline] .wl-card .wl-content {
+        margin-top: 0.45rem;
+        padding-top: 0.15rem;
+        font-size: 0.925rem;
+        line-height: 1.75;
+        color: #1e293b;
+      }
+
+      html.dark #theme-heo [data-waline] .wl-card .wl-content {
+        color: #e2e8f0;
+      }
+
+      #theme-heo [data-waline] blockquote {
+        margin: 0.5rem 0;
+        padding: 0.5rem 0.85rem;
+        border-inline-start: 3px solid #3b82f6;
+        border-radius: 0 10px 10px 0;
+        background: rgba(37, 99, 235, 0.055);
+        color: #444e6b;
+      }
+
+      html.dark #theme-heo [data-waline] blockquote {
+        border-inline-start-color: #60a5fa;
+        background: rgba(96, 165, 250, 0.09);
+        color: #cbd5e1;
+      }
+
+      #theme-heo [data-waline] code {
+        padding: 0.12em 0.42em;
+        border-radius: 6px;
+        background: rgba(37, 99, 235, 0.08);
+        color: #1d4ed8;
+      }
+
+      html.dark #theme-heo [data-waline] code {
+        background: rgba(96, 165, 250, 0.14);
+        color: #93c5fd;
+      }
+
+      #theme-heo [data-waline] pre {
+        border-radius: 12px;
+        background: #f1f5f9;
+      }
+
+      html.dark #theme-heo [data-waline] pre {
+        background: #0f172a;
+      }
+
+      #theme-heo [data-waline] pre code {
+        background: transparent;
+        color: inherit;
+      }
+
+      #theme-heo [data-waline] .wl-card .wl-comment-actions {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.35rem;
+      }
+
+      #theme-heo [data-waline] .wl-card .wl-like,
+      #theme-heo [data-waline] .wl-card .wl-reply,
+      #theme-heo [data-waline] .wl-card .wl-edit,
+      #theme-heo [data-waline] .wl-card .wl-delete {
+        padding: 0.25rem 0.45rem;
+        border-radius: 8px;
+        color: #64748b;
+        transition:
+          color 0.18s ease,
+          background-color 0.18s ease;
+      }
+
+      #theme-heo [data-waline] .wl-card .wl-reply:hover,
+      #theme-heo [data-waline] .wl-card .wl-edit:hover {
+        color: #2563eb;
+        background: rgba(37, 99, 235, 0.08);
+      }
+
+      #theme-heo [data-waline] .wl-card .wl-like:hover,
+      #theme-heo [data-waline] .wl-card .wl-like.active {
+        color: #e11d48;
+        background: rgba(225, 29, 72, 0.08);
+      }
+
+      html.dark #theme-heo [data-waline] .wl-card .wl-like,
+      html.dark #theme-heo [data-waline] .wl-card .wl-reply,
+      html.dark #theme-heo [data-waline] .wl-card .wl-edit,
+      html.dark #theme-heo [data-waline] .wl-card .wl-delete {
+        color: #94a3b8;
+      }
+
+      html.dark #theme-heo [data-waline] .wl-card .wl-reply:hover,
+      html.dark #theme-heo [data-waline] .wl-card .wl-edit:hover {
+        color: #93c5fd;
+        background: rgba(96, 165, 250, 0.14);
+      }
+
+      html.dark #theme-heo [data-waline] .wl-card .wl-like:hover,
+      html.dark #theme-heo [data-waline] .wl-card .wl-like.active {
+        color: #fb7185;
+        background: rgba(244, 63, 94, 0.14);
+      }
+
+      /* 7. 嵌套回复区 */
+      #theme-heo [data-waline] .wl-quote {
+        margin-top: 0.75rem;
+        padding-inline-start: 0.85rem;
+        border-inline-start: 2px solid rgba(37, 99, 235, 0.2);
+      }
+
+      html.dark #theme-heo [data-waline] .wl-quote {
+        border-inline-start-color: rgba(96, 165, 250, 0.32);
+      }
+
+      #theme-heo [data-waline] .wl-quote .wl-card-item {
+        box-sizing: border-box;
+        padding: 0.75rem 0.85rem;
+        margin-top: 0.5rem;
+        border-radius: 14px;
+        background: rgba(255, 255, 255, 0.72);
+        box-shadow: 0 0 0 1px rgba(37, 99, 235, 0.08);
+      }
+
+      html.dark #theme-heo [data-waline] .wl-quote .wl-card-item {
+        background: rgba(9, 15, 30, 0.48);
+        box-shadow: 0 0 0 1px rgba(96, 165, 250, 0.16);
+      }
+
+      /* 8. 空状态与底部标识 */
+      #theme-heo [data-waline] .wl-empty {
+        box-sizing: border-box;
+        padding: 1.75rem 1rem;
+        border-radius: 18px;
+        background: linear-gradient(155deg, #ffffff 35%, #f4f8ff 100%);
+        box-shadow:
+          inset 0 1px 0 rgba(255, 255, 255, 0.96),
+          0 0 0 1px rgba(37, 99, 235, 0.1);
+        color: #64748b;
+        font-size: 0.875rem;
+      }
+
+      html.dark #theme-heo [data-waline] .wl-empty {
+        background: linear-gradient(
+          155deg,
+          rgba(59, 130, 246, 0.12) 0%,
+          rgba(23, 37, 68, 0.65) 54%,
+          rgba(15, 23, 42, 0.85) 100%
+        );
+        box-shadow:
+          inset 0 1px 0 rgba(191, 219, 254, 0.12),
+          0 0 0 1px rgba(96, 165, 250, 0.2);
+        color: #93c5fd;
+      }
+
+      #theme-heo [data-waline] .wl-power {
+        opacity: 0.65;
+        font-size: 0.7rem;
+      }
+
+      @media (max-width: 639.98px) {
+        #theme-heo [data-waline] .wl-reaction {
+          padding: 1rem 0.85rem;
+          border-radius: 18px;
+        }
+        #theme-heo [data-waline] .wl-reaction-list {
+          gap: 0.5rem;
+        }
+        #theme-heo [data-waline] .wl-reaction-item {
+          padding: 0.4rem 0.75rem;
+        }
+        #theme-heo [data-waline] .wl-reaction-img img {
+          width: 22px;
+          height: 22px;
+        }
+        #theme-heo [data-waline] .wl-panel {
+          border-radius: 18px;
+        }
+        #theme-heo [data-waline] .wl-header {
+          border-top-left-radius: 18px;
+          border-top-right-radius: 18px;
+        }
+        #theme-heo [data-waline] .wl-cards > .wl-card-item {
+          padding: 0.85rem 0.9rem;
+          border-radius: 16px;
+        }
+        #theme-heo [data-waline] .wl-quote {
+          padding-inline-start: 0.6rem;
+        }
+      }
+
+      @media (max-width: 580px) {
+        #theme-heo [data-waline] .wl-header-item + .wl-header-item {
+          border-inline-start: none;
+          border-top: 1px solid rgba(37, 99, 235, 0.08);
+        }
+        html.dark #theme-heo [data-waline] .wl-header-item + .wl-header-item {
+          border-top-color: rgba(148, 163, 184, 0.12);
+        }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        #theme-heo [data-waline] .wl-reaction-item,
+        #theme-heo [data-waline] .wl-panel,
+        #theme-heo [data-waline] .wl-btn,
+        #theme-heo [data-waline] .wl-action,
+        #theme-heo [data-waline] .wl-cards > .wl-card-item {
           transition: none;
         }
       }

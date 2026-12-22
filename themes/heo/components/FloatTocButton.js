@@ -89,11 +89,11 @@ export default function FloatTocButton({ post, lock }) {
                   type='button'
                   aria-label='关闭目录'
                   onClick={closeToc}
-                  className='absolute right-2 top-2 flex h-8 w-8 items-center justify-center rounded-full text-gray-600 dark:text-gray-300'
+                  className='absolute right-3 top-3 flex h-8 w-8 items-center justify-center rounded-full text-slate-500 transition-colors hover:bg-slate-100 hover:text-slate-800 dark:text-slate-400 dark:hover:bg-white/10 dark:hover:text-white'
                 >
                   <i aria-hidden='true' className='fa-solid fa-xmark' />
                 </button>
-                <div className='dark:text-gray-400 text-gray-600'>
+                <div className='px-4 py-1 dark:text-gray-300 text-gray-700'>
                   <Catalog toc={post.toc} onItemClick={closeToc} />
                 </div>
               </Dialog.Panel>
